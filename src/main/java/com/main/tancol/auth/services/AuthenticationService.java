@@ -8,6 +8,7 @@ import com.main.tancol.empleados.repositories.EmpleadosRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import com.main.tancol.common.exceptions.exeption.SinAccesoException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -54,6 +55,13 @@ public class AuthenticationService {
         EmpleadosEntity empleadosEntity = this.empleadosRepository.findByNombreUsuario(request.getNombreUsuario()).orElseThrow(() -> new IDNotFound("No se encontro el usuario"));
 
 //        log.info("Autenticando el usuario: {}", empleadosEntity.getPassword());
+        // Un empleado sin rol o sin contraseña está registrado solo con sus datos (choferes, ayudantes…).
+        // El administrador conserva el acceso aunque no tenga rol asignado.
+        boolean esAdmin = Long.valueOf(0L).equals(empleadosEntity.getIdEmpleado());
+        if (empleadosEntity.getPassword() == null || empleadosEntity.getPassword().isBlank()
+                || (!esAdmin && (empleadosEntity.getRole() == null || empleadosEntity.getRole().isDeleted()))) {
+            throw new SinAccesoException("Este empleado no tiene acceso al sistema.");
+        }
         if (!passwordEncoder.matches(request.getContrasena(), empleadosEntity.getPassword())) {
             throw new BadCredentialsException("Bad credentials");
         }

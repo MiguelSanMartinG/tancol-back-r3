@@ -22,6 +22,8 @@ public class NotificacionResponseDTO {
     private UUID clienteId;
     private UUID metaVentaId;
     private UUID productoId;
+    /** Empleado del que trata el aviso (vigencia, documentos, botellón roto); el front abre su ficha. */
+    private UUID empleadoId;
     private LocalDateTime periodoInicio;
     private LocalDateTime periodoFin;
     private LocalDateTime createdAt;

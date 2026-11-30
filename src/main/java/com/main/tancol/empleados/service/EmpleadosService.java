@@ -56,7 +56,8 @@ public class EmpleadosService implements IEmpleadosService {
         TiposEmpleadosEntity query2 = tiposEmpleadosRepository.findById(dto.getIdTipoEmpleado()).orElseThrow(() -> new IllegalArgumentException("Tipo empleado no encontrado"));
         EmpleadosEntity entity =  EmpleadosValueMapper.EmpleadosRequestToEntity(dto,query2, query);
         entity.setIdEmpleado(Integer.toUnsignedLong(getNextIdExterno()));
-        entity.setContra(passwordEncoder.encode(dto.getPassword()));
+        // Sin contraseña (ni rol) el empleado queda registrado sin acceso al sistema.
+        entity.setContra(tieneTexto(dto.getPassword()) ? passwordEncoder.encode(dto.getPassword()) : null);
         entity.setEnabled(true);
         EmpleadoDatosLaborales.aplicar(entity, dto);
         datosRh.validarListas(dto);
@@ -111,8 +112,9 @@ public class EmpleadosService implements IEmpleadosService {
         EmpleadoDatosLaborales.aplicar(oldEmpleado, dto);
         datosRh.validarListas(dto);
         datosRh.aplicarPersonales(oldEmpleado, dto);
-        if(dto.getPassword() != null){
-        oldEmpleado.setContra(passwordEncoder.encode(dto.getPassword()));
+        // idRol null = sin rol: pierde el acceso, pero se conservan su contraseña y su historial.
+        if (tieneTexto(dto.getPassword())) {
+            oldEmpleado.setContra(passwordEncoder.encode(dto.getPassword()));
         }
         EmpleadosEntity guardado = repository.save(oldEmpleado);
         datosRh.guardarListas(guardado, dto);
@@ -177,5 +179,9 @@ public class EmpleadosService implements IEmpleadosService {
                     .getSingleResult()).intValue();
             return numero;
 
+    }
+
+    private static boolean tieneTexto(String v) {
+        return v != null && !v.isBlank();
     }
 }

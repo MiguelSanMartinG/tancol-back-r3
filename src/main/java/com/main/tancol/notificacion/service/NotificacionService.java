@@ -122,6 +122,45 @@ public class NotificacionService implements INotificacionService {
         return creadas;
     }
 
+    public List<EmpleadosEntity> destinatariosDocumentosEmpleado() {
+        return destinatariosDe(TipoNotificacion.DOCUMENTO_EMPLEADO_VIGENCIA);
+    }
+
+    /**
+     * Aviso de un documento del empleado por vencer o vencido. No se repite: si ya existe un aviso
+     * con la misma clave (tipo de documento + fecha de vigencia + etapa) para el empleado, no crea otro.
+     */
+    @Transactional
+    public int crearDocumentoEmpleadoVigencia(List<EmpleadosEntity> destinatarios,
+                                              UUID empleadoId,
+                                              String claveAviso,
+                                              String titulo,
+                                              String mensaje,
+                                              LocalDateTime fechaVigencia) {
+        if (destinatarios == null || destinatarios.isEmpty()) {
+            return 0;
+        }
+        if (repository.existsByTipoAndEmpleadoEvaluadoIdAndClaveAviso(
+                TipoNotificacion.DOCUMENTO_EMPLEADO_VIGENCIA, empleadoId, claveAviso)) {
+            return 0;
+        }
+        int creadas = 0;
+        for (EmpleadosEntity empleado : destinatarios) {
+            repository.save(NotificacionEntity.builder()
+                    .titulo(titulo)
+                    .mensaje(mensaje)
+                    .tipo(TipoNotificacion.DOCUMENTO_EMPLEADO_VIGENCIA)
+                    .leida(false)
+                    .empleado(empleado)
+                    .empleadoEvaluadoId(empleadoId)
+                    .claveAviso(claveAviso)
+                    .periodoInicio(fechaVigencia)
+                    .build());
+            creadas++;
+        }
+        return creadas;
+    }
+
     public List<EmpleadosEntity> destinatariosRecepcionOrden() {
         return destinatariosDe(TipoNotificacion.ORDEN_ENVIADA_RECEPCION);
     }

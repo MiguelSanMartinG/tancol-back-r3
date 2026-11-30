@@ -7,6 +7,7 @@ import com.main.tancol.common.exceptions.exeption.GenericExeption;
 import com.main.tancol.common.exeptions.IDNotFound;
 import com.main.tancol.common.exceptions.exeption.PropiedaDuplicada;
 import com.main.tancol.common.exceptions.exeption.RangoFechasInvalidoException;
+import com.main.tancol.common.exceptions.exeption.SinAccesoException;
 import com.main.tancol.common.exceptions.records.RestErrorResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -63,6 +64,14 @@ public class GlobalExceptionHandler {
                 HttpStatus.CONFLICT.value(), exception.getMessage(), request.getRequestURI(), LocalDateTime.now());
         log.error("{}", response);
         return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler({SinAccesoException.class})
+    public ResponseEntity<RestErrorResponse> handler(SinAccesoException exception, HttpServletRequest request) {
+        var response = new RestErrorResponse(
+                HttpStatus.UNAUTHORIZED.value(), exception.getMessage(), request.getRequestURI(), LocalDateTime.now());
+        log.error("{}", response);
+        return new ResponseEntity<>(response, HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler({RangoFechasInvalidoException.class})

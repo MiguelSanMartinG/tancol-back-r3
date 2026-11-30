@@ -184,7 +184,10 @@ public class InventarioDiarioService {
         return toCupo(cupo, hoy());
     }
 
-    /** La nueva base aplica desde hoy. */
+    /**
+     * La base es la referencia (barra, cantidad sugerida y primer día): cambiarla no mueve con cuánto
+     * inició el día, que es lo que quedó ayer.
+     */
     @Transactional
     public Cupo editarCupo(UUID id, CupoEditar dto) {
         CupoEntity cupo = cupo(id);
@@ -193,11 +196,6 @@ public class InventarioDiarioService {
         cupo.setBase(dto.base());
         cupo.setMinimo(dto.minimo());
         cupoRepository.save(cupo);
-        cupoDiaRepository.findByCupo_IdAndFecha(cupo.getId(), hoy()).ifPresent(dia -> {
-            dia.setInicial(dto.base());
-            dia.setFaltante(BigDecimal.ZERO);
-            cupoDiaRepository.save(dia);
-        });
         return toCupo(cupo, hoy());
     }
 
@@ -602,6 +600,7 @@ public class InventarioDiarioService {
         inv.setCantidad(existencia.subtract(neto));
         cupoDiaRepository.save(dia);
         inventarioRepository.save(inv);
+        recalcularDiasSiguientes(cupo, dia);
     }
 
     /**
@@ -630,18 +629,47 @@ public class InventarioDiarioService {
         inv.setCantidad(existencia.subtract(cantidad));
         cupoDiaRepository.save(dia);
         inventarioRepository.save(inv);
+        recalcularDiasSiguientes(cupo, dia);
     }
 
-    /** Cupo del día con bloqueo; si el día aún no se usa, se crea con la base de la tarjeta. */
+    /**
+     * Una partida de un día anterior firmada después cambia el cierre de ese día: los días siguientes que
+     * ya iniciaron se recalculan en cadena (cada uno inicia con lo que le quedó al anterior).
+     */
+    private void recalcularDiasSiguientes(CupoEntity cupo, CupoDiaEntity desde) {
+        CupoDiaEntity anterior = desde;
+        for (CupoDiaEntity d : cupoDiaRepository.findByCupo_IdAndFechaAfterOrderByFechaAsc(cupo.getId(), desde.getFecha())) {
+            d.setInicial(cierre(anterior));
+            cupoDiaRepository.save(d);
+            anterior = d;
+        }
+    }
+
+    /** Lo que le quedó firmado al día (nunca negativo): con eso inicia el día siguiente. */
+    private static BigDecimal cierre(CupoDiaEntity d) {
+        return d.disponible().max(BigDecimal.ZERO);
+    }
+
+    /**
+     * Con cuánto inicia el día: lo que quedó firmado el último día anterior con movimiento (mayor o menor
+     * que la base). El primer día de la tarjeta inicia con la base.
+     */
+    private BigDecimal inicialDelDia(CupoEntity cupo, LocalDate fecha) {
+        return cupoDiaRepository.findFirstByCupo_IdAndFechaBeforeOrderByFechaDesc(cupo.getId(), fecha)
+                .map(InventarioDiarioService::cierre)
+                .orElse(cupo.getBase());
+    }
+
+    /** Cupo del día con bloqueo; si el día aún no se usa, se crea con lo que quedó el día anterior. */
     private CupoDiaEntity diaBloqueado(CupoEntity cupo, LocalDate fecha) {
         return cupoDiaRepository.bloquear(cupo.getId(), fecha)
-                .orElseGet(() -> cupoDiaRepository.saveAndFlush(nuevoDia(cupo, fecha, cupo.getBase(), BigDecimal.ZERO)));
+                .orElseGet(() -> cupoDiaRepository.saveAndFlush(nuevoDia(cupo, fecha, inicialDelDia(cupo, fecha), BigDecimal.ZERO)));
     }
 
-    /** Cupo del día para mostrar: el guardado o, si el día aún no se usa, la base (sin guardar). */
+    /** Cupo del día para mostrar: el guardado o, si el día aún no se usa, con lo que quedó el anterior (sin guardar). */
     private CupoDiaEntity valoresDia(CupoEntity cupo, LocalDate fecha) {
         return cupoDiaRepository.findByCupo_IdAndFecha(cupo.getId(), fecha)
-                .orElseGet(() -> nuevoDia(cupo, fecha, cupo.getBase(), BigDecimal.ZERO));
+                .orElseGet(() -> nuevoDia(cupo, fecha, inicialDelDia(cupo, fecha), BigDecimal.ZERO));
     }
 
     /** Partidas del día sin firmar que aún no descuentan. */

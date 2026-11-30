@@ -141,9 +141,10 @@ public class EmpleadoDatosRhService {
                         .empleado(empleado)
                         .tipo(tipo)
                         .archivo(texto(d.getArchivo()))
-                        // Solo se guardan los datos que aplican a cada tipo.
-                        .fecha(tipo.usaFecha() ? d.getFecha() : null)
-                        .fechaVigencia(tipo.usaVigencia() ? d.getFechaVigencia() : null)
+                        // Fecha y vigencia aplican a todos los tipos (vigencia null = sin vigencia);
+                        // el resto solo se guarda en los tipos que lo usan.
+                        .fecha(d.getFecha())
+                        .fechaVigencia(d.getFechaVigencia())
                         .mes(tipo.usaMes() ? texto(d.getMes()) : null)
                         .nivelEstudios(tipo.usaEstudios() ? d.getNivelEstudios() : null)
                         .banco(tipo.usaBanco() ? texto(d.getBanco()) : null)

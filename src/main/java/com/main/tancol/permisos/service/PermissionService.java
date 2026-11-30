@@ -16,6 +16,7 @@ public class PermissionService {
     private final PermisoAvanzadoService permisoAvanzadoService;
 
     public boolean hasPermission(EmpleadosEntity user, String moduleName, String action) {
+        if (user == null || user.getRole() == null) return false;
         Optional<ProfileEntity> permOpt =
                 repo.findByRoleIdAndModuleName(user.getRole().getId(), moduleName);
 

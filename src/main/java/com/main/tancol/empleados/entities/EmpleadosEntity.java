@@ -134,6 +134,10 @@ public class EmpleadosEntity extends BaseEntity implements UserDetails {
     public Collection<? extends GrantedAuthority> getAuthorities() {
 
         List<GrantedAuthority> authorities = new ArrayList<>();
+        // Empleado sin rol (sin acceso al sistema): sin permisos.
+        if (this.role == null || this.role.getRoleProfile() == null) {
+            return authorities;
+        }
 
         for (ProfileEntity perm : this.role.getRoleProfile()) {
             if (perm.isCanRead()) {

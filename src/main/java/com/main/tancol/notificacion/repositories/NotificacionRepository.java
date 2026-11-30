@@ -30,4 +30,8 @@ public interface NotificacionRepository extends CrudRepository<NotificacionEntit
 
     boolean existsByTipoAndEmpleadoEvaluadoIdAndCreatedAtGreaterThanEqualAndDeletedFalse(
             TipoNotificacion tipo, UUID empleadoEvaluadoId, java.time.LocalDateTime desde);
+
+    /** Incluye las borradas: un aviso ya generado no se vuelve a mandar. */
+    boolean existsByTipoAndEmpleadoEvaluadoIdAndClaveAviso(
+            TipoNotificacion tipo, UUID empleadoEvaluadoId, String claveAviso);
 }

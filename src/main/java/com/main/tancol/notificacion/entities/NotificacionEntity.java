@@ -70,4 +70,11 @@ public class NotificacionEntity extends BaseEntity {
     @Column(name = "periodo_fin")
     @JdbcTypeCode(SqlTypes.TIMESTAMP)
     private LocalDateTime periodoFin;
+
+    /**
+     * Llave para no repetir un aviso (junto con tipo y empleadoEvaluadoId). Documentos del empleado:
+     * {@code TIPO_DOCUMENTO|yyyy-MM-dd de la vigencia|POR_VENCER o VENCIDO}.
+     */
+    @Column(name = "clave_aviso", length = 150)
+    private String claveAviso;
 }

@@ -20,6 +20,7 @@ public class NotificacionValueMapper {
                 .clienteId(entity.getClienteId())
                 .metaVentaId(entity.getMetaVentaId())
                 .productoId(entity.getProductoId())
+                .empleadoId(entity.getEmpleadoEvaluadoId())
                 .periodoInicio(entity.getPeriodoInicio())
                 .periodoFin(entity.getPeriodoFin())
                 .createdAt(entity.getCreatedAt())
