@@ -1,5 +1,6 @@
 package com.main.tancol.proveedor.service;
 
+import com.main.tancol.common.documentos.ConstanciaFiscalDTO;
 import com.main.tancol.common.dto.CatalogPage;
 import com.main.tancol.common.dto.PageResponse;
 import com.main.tancol.common.exeptions.IDNotFound;
@@ -141,6 +142,7 @@ public class ProveedorService implements IProveedorService {
         proveedorEntity.setCorreo(dto.getCorreo());
         proveedorEntity.setTelefono(dto.getTelefono());
         proveedorEntity.setInformacionFiscal(InformacionFiscalValueMapper.InformacionFiscalRequestToEntity(dto.getInformacionFiscal()));
+        proveedorEntity.setConstanciaFiscal(ConstanciaFiscalDTO.aEntidad(dto.getConstanciaFiscal()));
         ProveedorEntity dbProveedorEntity = repository.save(proveedorEntity);
         return ProveedorValueMapper.ProveedorEntityToResponse(dbProveedorEntity);
     }

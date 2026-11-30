@@ -1,5 +1,6 @@
 package com.main.tancol.proveedor.entity;
 
+import com.main.tancol.common.documentos.ConstanciaFiscal;
 import com.main.tancol.common.entities.base.BaseEntity;
 import com.main.tancol.producto.entities.PresentacionProductoBasico;
 import com.main.tancol.proveedor.enums.TipoPago;
@@ -65,6 +66,10 @@ public class ProveedorEntity extends BaseEntity {
 
     @Embedded
     InformacionFiscal informacionFiscal;
+
+    /** Constancia de situación fiscal (Buzón 15); null = sin constancia. */
+    @Embedded
+    private ConstanciaFiscal constanciaFiscal;
 
     @OneToMany(mappedBy = "proveedorEntity", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<PresentacionProductoBasico> productosProveedoreEntities = new LinkedHashSet<>();

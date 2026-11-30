@@ -1,6 +1,7 @@
 package com.main.tancol.cliente.util;
 
 
+import com.main.tancol.common.documentos.ConstanciaFiscalDTO;
 import com.main.tancol.cliente.dto.request.ClienteRequestDTO;
 import com.main.tancol.cliente.dto.response.ClienteResponseBasicoDTO;
 import com.main.tancol.cliente.dto.response.ClienteResponseDTO;
@@ -33,6 +34,7 @@ public class ClienteValueMapper {
                 .fechaAlta(dto.getFechaAlta())
                 .comentario(dto.getComentario())
                 .informacionFiscal(ObjectUtils.isEmpty(dto.getInformacionFiscal()) ? null : InformacionFiscalValueMapper.InformacionFiscalRequestToEntity(dto.getInformacionFiscal()))
+                .constanciaFiscal(ConstanciaFiscalDTO.aEntidad(dto.getConstanciaFiscal()))
                 .build();
 
     }
@@ -56,6 +58,7 @@ public class ClienteValueMapper {
                 .telefono(dto.getTelefono())
                 .fechaAlta(dto.getFechaAlta())
                 .informacionFiscal(InformacionFiscalValueMapper.InformacionFiscalToResponseDTO(dto.getInformacionFiscal()))
+                .constanciaFiscal(ConstanciaFiscalDTO.desdeEntidad(dto.getConstanciaFiscal()))
                 .rutaAsociada(ObjectUtils.isNotEmpty(dto.getRutaAsociada()) ? RutasValueMapper.RutasEntityToResponse(dto.getRutaAsociada()): null)
                 .comentario(dto.getComentario())
                 .createdAt(dto.getCreatedAt())

@@ -1,5 +1,6 @@
 package com.main.tancol.cliente.dto.request;
 
+import com.main.tancol.common.documentos.ConstanciaFiscalDTO;
 import com.main.tancol.proveedor.dto.request.InformacionFiscalRequestDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -23,6 +24,7 @@ public class ClienteRequestDTO {
     String telefono;
     UUID idRuta;
     InformacionFiscalRequestDTO informacionFiscal;
+    ConstanciaFiscalDTO constanciaFiscal;
     String comentario;
     // Agrega campos aqu??
 }

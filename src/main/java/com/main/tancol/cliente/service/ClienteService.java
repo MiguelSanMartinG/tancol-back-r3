@@ -1,5 +1,6 @@
 package com.main.tancol.cliente.service;
 
+import com.main.tancol.common.documentos.ConstanciaFiscalDTO;
 import com.main.tancol.cliente.dto.request.ClienteRequestDTO;
 import com.main.tancol.cliente.dto.response.ClienteNombreHistorialResponseDTO;
 import com.main.tancol.cliente.dto.response.ClienteResponseDTO;
@@ -196,6 +197,7 @@ public class ClienteService implements IClienteService {
         query.setTipoDeCliente(query2);
         query.setInformacionFiscal(InformacionFiscalValueMapper.InformacionFiscalRequestToEntity(dto.getInformacionFiscal()));
         query.setComentario(dto.getComentario());
+        query.setConstanciaFiscal(ConstanciaFiscalDTO.aEntidad(dto.getConstanciaFiscal()));
         ClienteEntity guardado = repository.save(query);
         Map<UUID, Map<TipoNombreHistorial, List<String>>> historiales =
                 cargarUltimosHistoriales(List.of(guardado.getId()));

@@ -1,6 +1,7 @@
 package com.main.tancol.proveedor.util;
 
 
+import com.main.tancol.common.documentos.ConstanciaFiscalDTO;
 import com.main.tancol.proveedor.dto.request.ProveedorRequestDTO;
 import com.main.tancol.proveedor.dto.request.TipoImpuestoRequestDTO;
 import com.main.tancol.proveedor.dto.response.InformacionFiscalResponseDTO;
@@ -24,6 +25,7 @@ public class ProveedorValueMapper {
                 .correo(dto.getCorreo())
                 .telefono(dto.getTelefono())
                 .informacionFiscal((dto.getInformacionFiscal() == null) ? null : InformacionFiscalValueMapper.InformacionFiscalRequestToEntity(dto.getInformacionFiscal()))
+                .constanciaFiscal(ConstanciaFiscalDTO.aEntidad(dto.getConstanciaFiscal()))
                 .condicionPago(dto.getCondicionPago())
                 .build();
     }
@@ -46,6 +48,7 @@ public class ProveedorValueMapper {
                 .idTipoProveedor(primero == null ? null : primero.getId())
                 .tiposProveedor(tipos.stream().map(ProveedorValueMapper::tipoAsignado).toList())
                 .infoFiscal((dto.getInformacionFiscal() == null) ? null : InformacionFiscalValueMapper.InformacionFiscalToResponseDTO(dto.getInformacionFiscal()))
+                .constanciaFiscal(ConstanciaFiscalDTO.desdeEntidad(dto.getConstanciaFiscal()))
                 .enabled(dto.isEnabled())
                 .createdAt(dto.getCreatedAt())
                 .updatedAt(dto.getUpdatedAt())

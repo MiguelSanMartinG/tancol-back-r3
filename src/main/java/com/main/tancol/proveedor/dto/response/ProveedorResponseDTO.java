@@ -1,5 +1,6 @@
 package com.main.tancol.proveedor.dto.response;
 
+import com.main.tancol.common.documentos.ConstanciaFiscalDTO;
 import com.main.tancol.proveedor.entity.ProveedorEntity;
 import com.main.tancol.proveedor.entity.TipoProveedorEntity;
 import com.main.tancol.proveedor.enums.TipoContribuyente;
@@ -28,6 +29,7 @@ public class ProveedorResponseDTO implements Serializable {
     String correo;
     String telefono;
     InformacionFiscalResponseDTO infoFiscal;
+    ConstanciaFiscalDTO constanciaFiscal;
     boolean enabled;
     LocalDateTime createdAt;
     LocalDateTime updatedAt;

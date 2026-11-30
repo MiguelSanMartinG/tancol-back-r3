@@ -1,5 +1,6 @@
 package com.main.tancol.cliente.entities;
 
+import com.main.tancol.common.documentos.ConstanciaFiscal;
 import com.main.tancol.common.entities.base.BaseEntity;
 import com.main.tancol.logistica.entities.rutas.RutasEntity;
 import com.main.tancol.proveedor.entity.InformacionFiscal;
@@ -72,6 +73,10 @@ public class ClienteEntity extends BaseEntity {
 
     @Embedded
     InformacionFiscal informacionFiscal;
+
+    /** Constancia de situación fiscal (Buzón 15); null = sin constancia. */
+    @Embedded
+    private ConstanciaFiscal constanciaFiscal;
 
     @Column(name = "comentario", length = 800)
     private String comentario;

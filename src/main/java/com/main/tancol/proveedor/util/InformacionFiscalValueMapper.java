@@ -32,6 +32,8 @@ public class InformacionFiscalValueMapper {
         }
 
     public static InformacionFiscal InformacionFiscalRequestToEntity(InformacionFiscalRequestDTO dto){
+        // Sin información fiscal (al editar sin mandarla) no se truena: queda sin datos fiscales.
+        if (dto == null) return null;
         return InformacionFiscal.builder()
                 .tipoVialidad(Optional.ofNullable(dto.getTipoVialidad()).orElse(null))
                 .razonSocial(Optional.ofNullable(dto.getRazonSocial()).orElse(null))

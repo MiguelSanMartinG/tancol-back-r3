@@ -1,5 +1,6 @@
 package com.main.tancol.proveedor.dto.request;
 
+import com.main.tancol.common.documentos.ConstanciaFiscalDTO;
 import com.main.tancol.proveedor.entity.ProveedorEntity;
 import com.main.tancol.proveedor.entity.TipoProveedorEntity;
 import com.main.tancol.proveedor.enums.TipoContribuyente;
@@ -26,4 +27,5 @@ public class ProveedorRequestDTO implements Serializable {
     String telefono;
     Boolean enabled;
     InformacionFiscalRequestDTO informacionFiscal;
+    ConstanciaFiscalDTO constanciaFiscal;
 }

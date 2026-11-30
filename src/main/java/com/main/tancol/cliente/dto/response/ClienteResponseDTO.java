@@ -1,5 +1,6 @@
 package com.main.tancol.cliente.dto.response;
 
+import com.main.tancol.common.documentos.ConstanciaFiscalDTO;
 import com.main.tancol.logistica.dto.response.RutasResponseDTO;
 import com.main.tancol.proveedor.dto.response.InformacionFiscalResponseDTO;
 import com.main.tancol.proveedor.enums.TipoPago;
@@ -26,6 +27,7 @@ public class ClienteResponseDTO {
     private String telefono;
     private LocalDateTime fechaAlta;
     private InformacionFiscalResponseDTO informacionFiscal;
+    private ConstanciaFiscalDTO constanciaFiscal;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private boolean enabled;
