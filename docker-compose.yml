@@ -12,4 +12,13 @@ services:
       DATABASE_USER: ${DATABASE_USER:?}
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:?}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-test}
+    # Fotos, documentos y firmas se guardan en disco (/app/uploads y /app/documents).
+    # Sin volumen se borran en cada redespliegue.
+    volumes:
+      - tancol-uploads:/app/uploads
+      - tancol-documents:/app/documents
     restart: unless-stopped
+
+volumes:
+  tancol-uploads:
+  tancol-documents:
