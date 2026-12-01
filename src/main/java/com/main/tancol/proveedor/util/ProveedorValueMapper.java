@@ -27,6 +27,7 @@ public class ProveedorValueMapper {
                 .informacionFiscal((dto.getInformacionFiscal() == null) ? null : InformacionFiscalValueMapper.InformacionFiscalRequestToEntity(dto.getInformacionFiscal()))
                 .constanciaFiscal(ConstanciaFiscalDTO.aEntidad(dto.getConstanciaFiscal()))
                 .condicionPago(dto.getCondicionPago())
+                .diasDeCredito(diasDeCredito(dto.getCondicionPago(), dto.getDiasDeCredito()))
                 .build();
     }
 
@@ -42,6 +43,7 @@ public class ProveedorValueMapper {
                 .idProveedor(dto.getId())
                 .nombreComercial(dto.getNombreComercial())
                 .condicionPago(dto.getCondicionPago())
+                .diasDeCredito(dto.getDiasDeCredito())
                 .correo(dto.getCorreo())
                 .telefono(dto.getTelefono())
                 .nombreTipoProveedor(primero == null ? null : primero.getNombre())
@@ -97,7 +99,12 @@ public class ProveedorValueMapper {
                 .build();
     }
 
+    
+    /** Los días de crédito solo aplican con pago a crédito; con otra condición se guardan vacíos. */
+    public static Long diasDeCredito(com.main.tancol.proveedor.enums.TipoPago condicion, Long dias) {
+        return condicion == com.main.tancol.proveedor.enums.TipoPago.CREDITO ? dias : null;
     }
+}
 
 
 

@@ -5,6 +5,8 @@ import com.main.tancol.common.dto.CatalogPage;
 import com.main.tancol.common.dto.PageResponse;
 import com.main.tancol.common.exeptions.IDNotFound;
 import com.main.tancol.common.exceptions.exeption.FilterNotFound;
+import com.main.tancol.common.exceptions.exeption.GenericExeption;
+import com.main.tancol.proveedor.enums.TipoPago;
 import com.main.tancol.proveedor.dto.request.ProveedorRequestDTO;
 import com.main.tancol.proveedor.dto.response.ProveedorResponseDTO;
 import com.main.tancol.proveedor.entity.ProveedorEntity;
@@ -50,6 +52,7 @@ public class ProveedorService implements IProveedorService {
     @Override
     @Transactional
     public ProveedorResponseDTO create(ProveedorRequestDTO dto) {
+        validarDiasDeCredito(dto);
         ProveedorEntity newProvedor = ProveedorValueMapper.ProveedorRequestToEntity(dto);
         newProvedor.setTiposProveedor(resolverTipos(dto));
 
@@ -138,7 +141,9 @@ public class ProveedorService implements IProveedorService {
         }
         proveedorEntity.getTiposProveedor().clear();
         proveedorEntity.getTiposProveedor().addAll(resolverTipos(dto));
+        validarDiasDeCredito(dto);
         proveedorEntity.setCondicionPago(dto.getCondicionPago());
+        proveedorEntity.setDiasDeCredito(ProveedorValueMapper.diasDeCredito(dto.getCondicionPago(), dto.getDiasDeCredito()));
         proveedorEntity.setCorreo(dto.getCorreo());
         proveedorEntity.setTelefono(dto.getTelefono());
         proveedorEntity.setInformacionFiscal(InformacionFiscalValueMapper.InformacionFiscalRequestToEntity(dto.getInformacionFiscal()));
@@ -182,5 +187,12 @@ public class ProveedorService implements IProveedorService {
         Set<TipoProveedorEntity> tipos = new LinkedHashSet<>();
         ids.forEach(id -> tipos.add(encontrados.get(id)));
         return tipos;
+    }
+
+    /** Con pago a crédito los días son obligatorios (mínimo 1), igual que en clientes. */
+    static void validarDiasDeCredito(ProveedorRequestDTO dto) {
+        if (dto.getCondicionPago() == TipoPago.CREDITO && (dto.getDiasDeCredito() == null || dto.getDiasDeCredito() < 1)) {
+            throw new GenericExeption("Para pago a crédito se requieren los días de crédito (mínimo 1).");
+        }
     }
 }

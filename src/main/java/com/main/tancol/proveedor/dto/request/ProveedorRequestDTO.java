@@ -23,6 +23,8 @@ public class ProveedorRequestDTO implements Serializable {
     UUID idTipoProveedor;
     List<UUID> idsTipoProveedor;
     TipoPago condicionPago;
+    /** Obligatorio cuando la condición de pago es CREDITO. */
+    Long diasDeCredito;
     String correo;
     String telefono;
     Boolean enabled;

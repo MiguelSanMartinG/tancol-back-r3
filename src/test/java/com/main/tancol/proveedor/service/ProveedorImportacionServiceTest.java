@@ -120,7 +120,7 @@ class ProveedorImportacionServiceTest {
                 .razonSocial("Nueva SA")
                 .rfc("")
                 .build();
-        ProveedorRequestDTO dto = new ProveedorRequestDTO("GAS DEL NORTE", null, null, null,
+        ProveedorRequestDTO dto = new ProveedorRequestDTO("GAS DEL NORTE", null, null, null, null,
                 "", "222", null, fiscal, null);
 
         List<ImportacionResultadoDTO> r = service.importar(lote(true, fila(7, dto)));
@@ -169,13 +169,33 @@ class ProveedorImportacionServiceTest {
     void altaSinTipo() {
         when(repository.findActivosPorNombres(anyCollection())).thenReturn(List.of());
 
-        ProveedorRequestDTO dto = new ProveedorRequestDTO("Gas del Norte", null, null, TipoPago.CONTADO,
+        ProveedorRequestDTO dto = new ProveedorRequestDTO("Gas del Norte", null, null, TipoPago.CONTADO, null,
                 null, null, null, null, null);
         List<ImportacionResultadoDTO> r = service.importar(lote(false, fila(2, dto)));
 
         assertEquals(EstadoImportacion.ERROR, r.get(0).estado());
         assertEquals("El tipo de proveedor es obligatorio para dar de alta.", r.get(0).motivo());
         verify(repository, never()).saveAll(any());
+    }
+
+    @Test
+    void creditoSinDiasEsError() {
+        when(tipoProveedorRepository.findAllById(any())).thenReturn(List.of(tipo));
+        when(repository.findActivosPorNombres(anyCollection())).thenReturn(List.of());
+        List<ImportacionResultadoDTO> r = service.importar(lote(false, fila(2, alta("Gas a crédito", TipoPago.CREDITO))));
+        assertEquals(EstadoImportacion.ERROR, r.get(0).estado());
+        assertEquals("Para pago a crédito se requieren los días de crédito.", r.get(0).motivo());
+    }
+
+    @Test
+    void creditoConDiasSeGuarda() {
+        when(tipoProveedorRepository.findAllById(any())).thenReturn(List.of(tipo));
+        when(repository.findActivosPorNombres(anyCollection())).thenReturn(List.of());
+        simularSaveAll();
+        ProveedorRequestDTO dto = new ProveedorRequestDTO("Gas a crédito", ID_TIPO, null, TipoPago.CREDITO, 30L,
+                null, null, null, null, null);
+        List<ImportacionResultadoDTO> r = service.importar(lote(false, fila(2, dto)));
+        assertEquals(EstadoImportacion.CREADO, r.get(0).estado());
     }
 
     @Test
@@ -205,11 +225,11 @@ class ProveedorImportacionServiceTest {
     }
 
     private static ProveedorRequestDTO alta(String nombre, TipoPago pago) {
-        return new ProveedorRequestDTO(nombre, ID_TIPO, null, pago, null, null, null, null, null);
+        return new ProveedorRequestDTO(nombre, ID_TIPO, null, pago, null, null, null, null, null, null);
     }
 
     private static ProveedorRequestDTO altaConLista(String nombre, TipoPago pago) {
-        return new ProveedorRequestDTO(nombre, null, List.of(ID_TIPO), pago, null, null, null, null, null);
+        return new ProveedorRequestDTO(nombre, null, List.of(ID_TIPO), pago, pago == TipoPago.CREDITO ? 15L : null, null, null, null, null, null);
     }
 
     private static ProveedorEntity existente(String nombre) {

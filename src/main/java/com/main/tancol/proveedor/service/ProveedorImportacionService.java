@@ -1,5 +1,7 @@
 package com.main.tancol.proveedor.service;
 
+import com.main.tancol.proveedor.enums.TipoPago;
+
 import com.main.tancol.common.exceptions.exeption.GenericExeption;
 import com.main.tancol.common.importacion.EstadoImportacion;
 import com.main.tancol.common.importacion.ExistenteDTO;
@@ -143,10 +145,20 @@ public class ProveedorImportacionService {
             tiposFila.add(tipo);
         }
 
+        if (dto.getDiasDeCredito() != null && dto.getDiasDeCredito() < 1) {
+            throw new FilaInvalida("Los días de crédito deben ser al menos 1.");
+        }
+
         ProveedorEntity existente = ctx.existentes().get(nombre);
         if (existente != null) {
             if (!ctx.actualizarExistentes()) {
                 return new ImportacionResultadoDTO(ctx.fila(), EstadoImportacion.OMITIDO, MSG_YA_EXISTE, existente.getId());
+            }
+            // Si queda a crédito, debe tener días: los de la fila o los que ya tenía.
+            TipoPago condicion = dto.getCondicionPago() != null ? dto.getCondicionPago() : existente.getCondicionPago();
+            Long dias = dto.getDiasDeCredito() != null ? dto.getDiasDeCredito() : existente.getDiasDeCredito();
+            if (condicion == TipoPago.CREDITO && dias == null) {
+                throw new FilaInvalida("Para pago a crédito se requieren los días de crédito.");
             }
             actualizar(existente, dto, tiposFila);
             ctx.porGuardar().add(new Pendiente(ctx.indice(), ctx.fila(), existente, EstadoImportacion.ACTUALIZADO));
@@ -156,6 +168,9 @@ public class ProveedorImportacionService {
         // Alta: mismos obligatorios que en create.
         if (tiposFila.isEmpty()) {
             throw new FilaInvalida("El tipo de proveedor es obligatorio para dar de alta.");
+        }
+        if (dto.getCondicionPago() == TipoPago.CREDITO && dto.getDiasDeCredito() == null) {
+            throw new FilaInvalida("Para pago a crédito se requieren los días de crédito.");
         }
         ProveedorEntity nuevo = ProveedorValueMapper.ProveedorRequestToEntity(dto);
         nuevo.setConstanciaFiscal(null); // La constancia no se importa.
@@ -176,6 +191,11 @@ public class ProveedorImportacionService {
         if (dto.getCondicionPago() != null) {
             proveedor.setCondicionPago(dto.getCondicionPago());
         }
+        if (dto.getDiasDeCredito() != null) {
+            proveedor.setDiasDeCredito(dto.getDiasDeCredito());
+        }
+        // Fuera de crédito no se guardan días, igual que en el alta y la edición.
+        proveedor.setDiasDeCredito(ProveedorValueMapper.diasDeCredito(proveedor.getCondicionPago(), proveedor.getDiasDeCredito()));
         copiarTexto(dto.getCorreo(), proveedor::setCorreo);
         copiarTexto(dto.getTelefono(), proveedor::setTelefono);
         if (dto.getInformacionFiscal() != null) {

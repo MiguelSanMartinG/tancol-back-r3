@@ -26,6 +26,7 @@ public class ProveedorResponseDTO implements Serializable {
     UUID idTipoProveedor;
     List<TipoProveedorAsignado> tiposProveedor;
     TipoPago condicionPago;
+    Long diasDeCredito;
     String correo;
     String telefono;
     InformacionFiscalResponseDTO infoFiscal;
