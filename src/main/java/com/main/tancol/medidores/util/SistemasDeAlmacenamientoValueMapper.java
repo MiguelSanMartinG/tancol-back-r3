@@ -14,6 +14,7 @@ public class SistemasDeAlmacenamientoValueMapper {
                 .nombre(dto.getNombre())
                 .alias(dto.getAlias())
                 .capacidad(dto.getCapacidad())
+                .departamento(departamento)
                 .build();
 
     }
