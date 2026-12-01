@@ -17,6 +17,9 @@ public interface InventarioRepository extends CrudRepository<InventarioEntity, U
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<InventarioEntity> findByAlmacen_IdAndProductoBasicoEntity_Id(UUID idAlmacen, UUID idProducto);
 
+    /** Para la importación: inventarios de esos almacenes y productos (se cruzan los pares en memoria). */
+    List<InventarioEntity> findByAlmacen_IdInAndProductoBasicoEntity_IdIn(Collection<UUID> idsAlmacen, Collection<UUID> idsProducto);
+
     @Query("""
             SELECT i.productoBasicoEntity.id, SUM(i.cantidad)
             FROM InventarioEntity i

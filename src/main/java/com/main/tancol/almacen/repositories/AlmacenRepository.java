@@ -13,4 +13,10 @@ public interface AlmacenRepository extends CrudRepository<AlmacenEntity, UUID>, 
     List<AlmacenEntity> findByNombreContaining(String keyword);
 
     Optional<AlmacenEntity> findByNombre(@NotNull String nombre);
+
+    /** No borrados cuyo nombre (trim + minúsculas) está en la lista; los nombres ya van normalizados. */
+    @org.springframework.data.jpa.repository.Query(
+            "SELECT e FROM AlmacenEntity e WHERE e.deleted = false AND LOWER(TRIM(e.nombre)) IN :nombres")
+    java.util.List<AlmacenEntity> findActivosPorNombres(
+            @org.springframework.data.repository.query.Param("nombres") java.util.Collection<String> nombres);
 }

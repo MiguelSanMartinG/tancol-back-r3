@@ -1,9 +1,13 @@
 package com.main.tancol.producto.controller.insumos;
 
 import com.main.tancol.common.dto.PageResponse;
+import com.main.tancol.common.importacion.ExistenteDTO;
+import com.main.tancol.common.importacion.ImportacionLoteDTO;
+import com.main.tancol.common.importacion.ImportacionResultadoDTO;
 import com.main.tancol.producto.dto.request.insumo.ProductoRequestDTO;
 import com.main.tancol.producto.dto.response.insumos.ProductoResponseDTO;
 import com.main.tancol.producto.dto.response.insumos.StockMinimoRevisionResponseDTO;
+import com.main.tancol.producto.service.insumo.ProductoImportacionService;
 import com.main.tancol.producto.service.insumo.ProductoService;
 import com.main.tancol.producto.service.insumo.StockMinimoRevisionService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -26,16 +30,32 @@ public class ProductoInsumoController {
 
     private final ProductoService service;
     private final StockMinimoRevisionService stockMinimoRevisionService;
+    private final ProductoImportacionService importacionService;
 
     public ProductoInsumoController(ProductoService productoService,
-                                    StockMinimoRevisionService stockMinimoRevisionService) {
+                                    StockMinimoRevisionService stockMinimoRevisionService,
+                                    ProductoImportacionService importacionService) {
         this.service = productoService;
         this.stockMinimoRevisionService = stockMinimoRevisionService;
+        this.importacionService = importacionService;
     }
 
     @PostMapping
     public ResponseEntity<ProductoResponseDTO> create(@Valid @RequestBody ProductoRequestDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(this.service.create(dto));
+    }
+
+    /** Nombres de insumos que ya existen (para el asistente de importación). */
+    @PostMapping("/importacion/existentes")
+    public ResponseEntity<List<ExistenteDTO>> existentes(@RequestBody List<String> nombres) {
+        return ResponseEntity.ok(importacionService.existentes(nombres));
+    }
+
+    /** Importa un lote de insumos; la validación es por fila (sin @Valid). */
+    @PostMapping("/importacion")
+    public ResponseEntity<List<ImportacionResultadoDTO>> importar(
+            @RequestBody ImportacionLoteDTO<ProductoRequestDTO> lote) {
+        return ResponseEntity.ok(importacionService.importar(lote));
     }
 
     @GetMapping

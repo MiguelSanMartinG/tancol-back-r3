@@ -156,7 +156,8 @@ public class ProductoService implements IProductoService {
 
     }
 
-    private void validarStock(BigDecimal stockMinimo, BigDecimal stockMaximo, Boolean notificarStockMinimo) {
+    // Package-private y static: también lo usa la importación por lotes.
+    static void validarStock(BigDecimal stockMinimo, BigDecimal stockMaximo, Boolean notificarStockMinimo) {
         if (stockMinimo != null && stockMinimo.signum() < 0) {
             throw new GenericExeption("El stock mínimo no puede ser negativo");
         }
@@ -171,7 +172,7 @@ public class ProductoService implements IProductoService {
         }
     }
 
-    private void validarVigencia(Boolean tieneVigencia, LocalDate fechaVigencia) {
+    static void validarVigencia(Boolean tieneVigencia, LocalDate fechaVigencia) {
         if (Boolean.TRUE.equals(tieneVigencia) && fechaVigencia == null) {
             throw new GenericExeption("Si el insumo tiene vigencia debe indicar la fecha de vigencia");
         }

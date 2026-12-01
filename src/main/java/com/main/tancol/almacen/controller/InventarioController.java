@@ -1,7 +1,10 @@
 package com.main.tancol.almacen.controller;
 
 
+import com.main.tancol.almacen.service.InventarioImportacionService;
 import com.main.tancol.almacen.service.InventarioService;
+import com.main.tancol.common.importacion.ImportacionLoteDTO;
+import com.main.tancol.common.importacion.ImportacionResultadoDTO;
 import com.main.tancol.common.dto.PageResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -19,15 +22,24 @@ import java.util.*;
 public class InventarioController {
 
     private final InventarioService service;
+    private final InventarioImportacionService importacionService;
 
 
-    public InventarioController(InventarioService service) {
+    public InventarioController(InventarioService service, InventarioImportacionService importacionService) {
         this.service = service;
+        this.importacionService = importacionService;
     }
 
     @PostMapping
     public ResponseEntity<InventarioResponseDTO> create(@Valid @RequestBody InventarioRequestDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(this.service.create(dto));
+    }
+
+    /** Importa un lote de inventario inicial; la validación es por fila (sin @Valid). */
+    @PostMapping("/importacion")
+    public ResponseEntity<List<ImportacionResultadoDTO>> importar(
+            @RequestBody ImportacionLoteDTO<InventarioRequestDTO> lote) {
+        return ResponseEntity.ok(importacionService.importar(lote));
     }
 
     @GetMapping

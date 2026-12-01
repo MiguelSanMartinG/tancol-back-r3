@@ -1,5 +1,9 @@
 package com.main.tancol.cliente.controllers;
 
+import com.main.tancol.cliente.service.TiposClientesImportacionService;
+import com.main.tancol.common.importacion.ExistenteDTO;
+import com.main.tancol.common.importacion.ImportacionLoteDTO;
+import com.main.tancol.common.importacion.ImportacionResultadoDTO;
 import com.main.tancol.cliente.dto.request.TiposClientesRequestDTO;
 import com.main.tancol.cliente.dto.response.TiposClientesResponseDTO;
 import com.main.tancol.cliente.service.TiposClientesService;
@@ -17,15 +21,31 @@ import java.util.*;
 public class TiposClientesController {
 
     private final TiposClientesService service;
+    private final TiposClientesImportacionService importacionService;
 
 
-    public TiposClientesController(TiposClientesService service) {
+    public TiposClientesController(TiposClientesService service,
+            TiposClientesImportacionService importacionService) {
         this.service = service;
+        this.importacionService = importacionService;
     }
 
     @PostMapping
     public ResponseEntity<TiposClientesResponseDTO> create(@Valid @RequestBody TiposClientesRequestDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(this.service.create(dto));
+    }
+
+    /** Nombres que ya existen (para el asistente de importación). */
+    @PostMapping("/importacion/existentes")
+    public ResponseEntity<List<ExistenteDTO>> existentes(@RequestBody List<String> nombres) {
+        return ResponseEntity.ok(importacionService.existentes(nombres));
+    }
+
+    /** Importa un lote de tipos de cliente; la validación es por fila (sin @Valid). */
+    @PostMapping("/importacion")
+    public ResponseEntity<List<ImportacionResultadoDTO>> importar(
+            @RequestBody ImportacionLoteDTO<TiposClientesRequestDTO> lote) {
+        return ResponseEntity.ok(importacionService.importar(lote));
     }
 
     @GetMapping

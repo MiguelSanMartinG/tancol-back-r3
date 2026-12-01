@@ -1,5 +1,9 @@
 package com.main.tancol.medidores.controller;
 
+import com.main.tancol.medidores.service.SistemasDeAlmacenamientoImportacionService;
+import com.main.tancol.common.importacion.ExistenteDTO;
+import com.main.tancol.common.importacion.ImportacionLoteDTO;
+import com.main.tancol.common.importacion.ImportacionResultadoDTO;
 import com.main.tancol.medidores.dto.request.SistemasDeAlmacenamientoRequestDTO;
 import com.main.tancol.medidores.dto.response.SistemasDeAlmacenamientoResponseDTO;
 import com.main.tancol.medidores.service.SistemasDeAlmacenamientoService;
@@ -19,15 +23,31 @@ import java.util.UUID;
 public class SistemasDeAlmacenamientoController {
 
     private final SistemasDeAlmacenamientoService service;
+    private final SistemasDeAlmacenamientoImportacionService importacionService;
 
 
-    public SistemasDeAlmacenamientoController(SistemasDeAlmacenamientoService service) {
+    public SistemasDeAlmacenamientoController(SistemasDeAlmacenamientoService service,
+            SistemasDeAlmacenamientoImportacionService importacionService) {
         this.service = service;
+        this.importacionService = importacionService;
     }
 
     @PostMapping
     public ResponseEntity<SistemasDeAlmacenamientoResponseDTO> create(@Valid @RequestBody SistemasDeAlmacenamientoRequestDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(this.service.create(dto));
+    }
+
+    /** Nombres que ya existen (para el asistente de importación). */
+    @PostMapping("/importacion/existentes")
+    public ResponseEntity<List<ExistenteDTO>> existentes(@RequestBody List<String> nombres) {
+        return ResponseEntity.ok(importacionService.existentes(nombres));
+    }
+
+    /** Importa un lote de sistemas de almacenamiento; la validación es por fila (sin @Valid). */
+    @PostMapping("/importacion")
+    public ResponseEntity<List<ImportacionResultadoDTO>> importar(
+            @RequestBody ImportacionLoteDTO<SistemasDeAlmacenamientoRequestDTO> lote) {
+        return ResponseEntity.ok(importacionService.importar(lote));
     }
 
     @GetMapping

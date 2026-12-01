@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
@@ -35,4 +36,11 @@ public interface ProductoRepository extends CrudRepository<ProductoBasicoEntity,
             ORDER BY p.nombre
             """)
     List<ProductoBasicoEntity> findActivosOrdenados();
+
+    /** Para la importación: por nombre sin mayúsculas ni espacios extremos; incluye borrados (el nombre es único en BD). */
+    @Query("""
+            SELECT p FROM ProductoBasicoEntity p
+            WHERE LOWER(TRIM(p.nombre)) IN :nombres
+            """)
+    List<ProductoBasicoEntity> findPorNombresNormalizados(@Param("nombres") Collection<String> nombres);
 }

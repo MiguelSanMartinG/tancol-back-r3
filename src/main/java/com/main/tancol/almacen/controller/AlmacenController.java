@@ -1,4 +1,8 @@
 package com.main.tancol.almacen.controller;
+import com.main.tancol.almacen.service.AlmacenImportacionService;
+import com.main.tancol.common.importacion.ExistenteDTO;
+import com.main.tancol.common.importacion.ImportacionLoteDTO;
+import com.main.tancol.common.importacion.ImportacionResultadoDTO;
 import com.main.tancol.almacen.dto.request.AlmacenRequestDTO;
 import com.main.tancol.common.dto.PageResponse;
 import com.main.tancol.almacen.dto.response.AlmacenResponseDTO;
@@ -21,13 +25,29 @@ import java.util.UUID;
 public class AlmacenController {
 
     private final AlmacenService almacenService;
-    public AlmacenController(AlmacenService almacenService) {
+    private final AlmacenImportacionService importacionService;
+    public AlmacenController(AlmacenService almacenService,
+            AlmacenImportacionService importacionService) {
         this.almacenService = almacenService;
+        this.importacionService = importacionService;
     }
 
     @PostMapping
     public ResponseEntity<AlmacenResponseDTO> create(@Valid @RequestBody AlmacenRequestDTO almacen) {
         return ResponseEntity.status(HttpStatus.CREATED).body(almacenService.createAlmacen(almacen));
+    }
+
+    /** Nombres que ya existen (para el asistente de importación). */
+    @PostMapping("/importacion/existentes")
+    public ResponseEntity<List<ExistenteDTO>> existentes(@RequestBody List<String> nombres) {
+        return ResponseEntity.ok(importacionService.existentes(nombres));
+    }
+
+    /** Importa un lote de almacenes; la validación es por fila (sin @Valid). */
+    @PostMapping("/importacion")
+    public ResponseEntity<List<ImportacionResultadoDTO>> importar(
+            @RequestBody ImportacionLoteDTO<AlmacenRequestDTO> lote) {
+        return ResponseEntity.ok(importacionService.importar(lote));
     }
 
 
