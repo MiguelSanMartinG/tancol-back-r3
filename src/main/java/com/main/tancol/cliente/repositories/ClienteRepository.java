@@ -11,6 +11,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -32,6 +34,10 @@ public interface ClienteRepository extends CrudRepository<ClienteEntity, UUID>, 
             WHERE c.deleted = false AND LOWER(TRIM(c.nombreComercial)) = LOWER(TRIM(:nombre)) AND c.id <> :id
             """)
     boolean existeNombreComercialEnOtro(@Param("nombre") String nombre, @Param("id") UUID id);
+
+    /** Clientes activos cuyo nombre comercial (trim + minúsculas) está en la lista; los nombres ya van normalizados. */
+    @Query("SELECT c FROM ClienteEntity c WHERE c.deleted = false AND LOWER(TRIM(c.nombreComercial)) IN :nombres")
+    List<ClienteEntity> findActivosPorNombres(@Param("nombres") Collection<String> nombresNormalizados);
 
     @Override
     @EntityGraph(attributePaths = {"tipoDeCliente", "rutaAsociada"})

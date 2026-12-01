@@ -4,9 +4,13 @@ import com.main.tancol.cliente.dto.request.ClienteRequestDTO;
 import com.main.tancol.cliente.dto.response.ClienteNombreHistorialResponseDTO;
 import com.main.tancol.cliente.dto.response.ClienteResponseDTO;
 import com.main.tancol.cliente.dto.response.HistoricoPrecioClienteResponseDTO;
+import com.main.tancol.cliente.service.ClienteImportacionService;
 import com.main.tancol.cliente.service.ClienteProductoService;
 import com.main.tancol.cliente.service.ClienteService;
 import com.main.tancol.common.dto.PageResponse;
+import com.main.tancol.common.importacion.ExistenteDTO;
+import com.main.tancol.common.importacion.ImportacionLoteDTO;
+import com.main.tancol.common.importacion.ImportacionResultadoDTO;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -24,16 +28,33 @@ public class ClienteController {
 
     private final ClienteService service;
     private final ClienteProductoService clienteProductoService;
+    private final ClienteImportacionService importacionService;
 
-    public ClienteController(ClienteService service, ClienteProductoService clienteProductoService) {
+    public ClienteController(ClienteService service,
+                             ClienteProductoService clienteProductoService,
+                             ClienteImportacionService importacionService) {
         this.service = service;
         this.clienteProductoService = clienteProductoService;
+        this.importacionService = importacionService;
     }
 
     @PostMapping
 //    @PreAuthorize("hasAuthority('CLIENTE_WRITE')")
     public ResponseEntity<ClienteResponseDTO> create(@Valid @RequestBody ClienteRequestDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(this.service.create(dto));
+    }
+
+    /** Nombres comerciales que ya existen (para el asistente de importación). */
+    @PostMapping("/importacion/existentes")
+    public ResponseEntity<List<ExistenteDTO>> existentes(@RequestBody List<String> nombres) {
+        return ResponseEntity.ok(importacionService.existentes(nombres));
+    }
+
+    /** Importa un lote de clientes; la validación es por fila (sin @Valid). */
+    @PostMapping("/importacion")
+    public ResponseEntity<List<ImportacionResultadoDTO>> importar(
+            @RequestBody ImportacionLoteDTO<ClienteRequestDTO> lote) {
+        return ResponseEntity.ok(importacionService.importar(lote));
     }
 
     @GetMapping

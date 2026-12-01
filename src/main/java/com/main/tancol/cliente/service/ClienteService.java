@@ -227,10 +227,11 @@ public class ClienteService implements IClienteService {
                 .toList();
     }
 
-    private void registrarCambioHistorial(ClienteEntity cliente,
-                                          TipoNombreHistorial tipo,
-                                          String valorActual,
-                                          String valorNuevo) {
+    /** Package-private: también lo usa ClienteImportacionService. */
+    void registrarCambioHistorial(ClienteEntity cliente,
+                                  TipoNombreHistorial tipo,
+                                  String valorActual,
+                                  String valorNuevo) {
         if (!huboCambio(valorActual, valorNuevo) || !StringUtils.hasText(valorActual)) {
             return;
         }
