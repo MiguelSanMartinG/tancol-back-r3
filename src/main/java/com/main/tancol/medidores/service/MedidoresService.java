@@ -14,6 +14,8 @@ import com.main.tancol.common.exeptions.IDNotFound;
 import com.main.tancol.medidores.dto.request.BitacoraMedicionRequestDTO;
 import com.main.tancol.medidores.dto.request.MedidoresRequestDTO;
 import com.main.tancol.medidores.dto.response.MedidoresResponseDTO;
+import com.main.tancol.medidores.dto.response.ReemplazoMedidorDTO;
+import com.main.tancol.medidores.util.CadenaReemplazos;
 import com.main.tancol.medidores.entities.MedidoresEntity;
 import com.main.tancol.medidores.entities.SistemasDeAlmacenamientoEntity;
 import com.main.tancol.medidores.repositories.MedidoresRepository;
@@ -75,7 +77,59 @@ public class MedidoresService implements IMedidoresService {
     @Override
     public MedidoresResponseDTO getById(UUID id) {
         MedidoresEntity medidor = this.repository.findById(id).orElseThrow( () -> new IDNotFound("No se encontro la id del medidor"));
-        return enriquecerRespuesta(medidor);
+        MedidoresResponseDTO respuesta = enriquecerRespuesta(medidor);
+        respuesta.setReemplazos(reemplazosDe(medidor.getIdMedidor()));
+        return respuesta;
+    }
+
+    /**
+     * Reemplazos de la cadena del medidor (los que reemplazó, en cadena). Sale de lo que ya guarda el reinicio:
+     * fecha de reemplazo del medidor anterior, su lectura de cierre y el mensaje dentro del comentario de esa lectura.
+     */
+    List<ReemplazoMedidorDTO> reemplazosDe(UUID idMedidor) {
+        List<UUID> cadena = CadenaReemplazos.ids(idMedidor, repository::findIdReemplazaA);
+        if (cadena.size() < 2) {
+            return List.of();
+        }
+        Map<UUID, MedidoresEntity> porId = repository.findByIdMedidorIn(cadena).stream()
+                .collect(Collectors.toMap(MedidoresEntity::getIdMedidor, m -> m, (a, b) -> a));
+        List<ReemplazoMedidorDTO> reemplazos = new ArrayList<>();
+        for (int i = 1; i < cadena.size(); i++) {
+            MedidoresEntity anterior = porId.get(cadena.get(i));
+            if (anterior == null) {
+                continue;
+            }
+            MedidoresEntity nuevo = porId.get(cadena.get(i - 1));
+            Optional<BitacoraMedicionEntity> cierre = bitacoraMedicionRepository
+                    .findTopByMedidor_IdMedidorOrderByCreatedAtDesc(anterior.getIdMedidor());
+            reemplazos.add(new ReemplazoMedidorDTO(
+                    anterior.getIdMedidor(),
+                    anterior.getNombre(),
+                    anterior.getFechaReemplazo(),
+                    cierre.map(BitacoraMedicionEntity::getMedidaActual).orElse(anterior.getMedicion()),
+                    mensajeDeCierre(cierre.map(BitacoraMedicionEntity::getComentario).orElse(null),
+                            nuevo != null ? etiqueta(nuevo) : null)));
+        }
+        return reemplazos;
+    }
+
+    static final String PREFIJO_CIERRE = "Cierre por reemplazo:";
+
+    /**
+     * Recupera el mensaje del reinicio del comentario de la lectura de cierre
+     * ("Cierre por reemplazo: lo reemplaza {etiqueta}. {mensaje}"). Si el comentario ya no es el de cierre
+     * (se editó) regresa null; si el medidor nuevo cambió de nombre y no se puede separar, regresa el comentario entero.
+     */
+    static String mensajeDeCierre(String comentario, String etiquetaNuevo) {
+        if (comentario == null || !comentario.startsWith(PREFIJO_CIERRE)) {
+            return null;
+        }
+        String prefijo = PREFIJO_CIERRE + " lo reemplaza " + etiquetaNuevo + ".";
+        if (etiquetaNuevo != null && comentario.startsWith(prefijo)) {
+            String mensaje = comentario.substring(prefijo.length()).trim();
+            return mensaje.isEmpty() ? null : mensaje;
+        }
+        return comentario;
     }
 
     private MedidoresResponseDTO enriquecerRespuesta(MedidoresEntity medidor) {

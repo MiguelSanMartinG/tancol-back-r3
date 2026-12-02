@@ -13,6 +13,7 @@ import com.main.tancol.medidores.repositories.MedidoresRepository;
 import com.main.tancol.medidores.service.interfaces.IBitacoraMedicionService;
 import com.main.tancol.medidores.util.BitacoraMedicionSpecification;
 import com.main.tancol.medidores.util.BitacoraMedicionValueMapper;
+import com.main.tancol.medidores.util.CadenaReemplazos;
 import com.main.tancol.medidores.util.MedidorEstadoContext;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -155,10 +157,35 @@ public class BitacoraMedicionService implements IBitacoraMedicionService {
         return null;
     }
 
+    static final String PARAM_INCLUIR_REEMPLAZADOS = "incluirReemplazados";
+    static final String PARAM_ID_MEDIDOR = "idMedidor";
+
+    /**
+     * Lecturas ordenadas por fecha. Con idMedidor=B e incluirReemplazados=true trae también las de toda la
+     * cadena de medidores que B reemplazó, en una sola consulta (medidor IN cadena) y con los demás filtros
+     * aplicados al conjunto; cada renglón lleva deMedidorAnterior y fechaReemplazo. Sin el parámetro (o en
+     * false) la respuesta es la de siempre. El consumo es el guardado en cada lectura, que se calcula solo
+     * contra lecturas del mismo medidor: no se resta a través del cambio de medidor.
+     */
     @Override
     public List<BitacoraMedicionResponseDTO> getAll(Map<String, String> params) {
+        Map<String, String> filtros = params == null ? new HashMap<>() : new HashMap<>(params);
+        boolean incluirReemplazados = Boolean.parseBoolean(filtros.remove(PARAM_INCLUIR_REEMPLAZADOS));
+        String idMedidorParam = filtros.get(PARAM_ID_MEDIDOR);
+
+        UUID idConsultado = null;
+        Specification<BitacoraMedicionEntity> spec;
+        if (incluirReemplazados && idMedidorParam != null) {
+            idConsultado = UUID.fromString(idMedidorParam);
+            filtros.remove(PARAM_ID_MEDIDOR);
+            List<UUID> cadena = CadenaReemplazos.ids(idConsultado, medidoresRepository::findIdReemplazaA);
+            spec = filterWithParameters(filtros).and(BitacoraMedicionSpecification.filterByIdMedidorIn(cadena));
+        } else {
+            spec = filterWithParameters(filtros);
+        }
+
         Sort sort = Sort.by(Sort.Direction.ASC, "createdAt");
-        List<BitacoraMedicionEntity> list = repository.findAll(filterWithParameters(params), sort);
+        List<BitacoraMedicionEntity> list = repository.findAll(spec, sort);
         Set<UUID> medidorIds = list.stream()
                 .map(BitacoraMedicionEntity::getMedidor)
                 .filter(Objects::nonNull)
@@ -170,6 +197,7 @@ public class BitacoraMedicionService implements IBitacoraMedicionService {
         MedidorEstadoContext estado = medidorEstadoService.construirContexto(medidores);
         var medidoresPorId = medidores.stream()
                 .collect(Collectors.toMap(MedidoresEntity::getIdMedidor, m -> m));
+        UUID consultado = idConsultado;
         return list.stream()
                 .map(bitacora -> {
                     if (bitacora.getMedidor() != null) {
@@ -178,9 +206,15 @@ public class BitacoraMedicionService implements IBitacoraMedicionService {
                             bitacora.setMedidor(medidor);
                         }
                     }
-                    return BitacoraMedicionValueMapper.BitacoraMedicionEntityToResponse(bitacora, estado);
+                    BitacoraMedicionResponseDTO dto = BitacoraMedicionValueMapper.BitacoraMedicionEntityToResponse(bitacora, estado);
+                    return consultado == null ? dto : marcarHistorial(dto, bitacora.getMedidor(), consultado);
                 })
                 .toList();
+    }
+
+    static BitacoraMedicionResponseDTO marcarHistorial(BitacoraMedicionResponseDTO dto, MedidoresEntity medidor, UUID idConsultado) {
+        boolean deAnterior = medidor != null && !idConsultado.equals(medidor.getIdMedidor());
+        return dto.conHistorial(deAnterior, deAnterior ? medidor.getFechaReemplazo() : null);
     }
 
     public Specification<BitacoraMedicionEntity> filterWithParameters(Map<String, String> params) {

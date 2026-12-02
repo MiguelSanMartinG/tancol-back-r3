@@ -8,6 +8,7 @@ import jakarta.annotation.Nullable;
 import jakarta.persistence.criteria.*;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.util.Collection;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.UUID;
@@ -59,6 +60,11 @@ public class BitacoraMedicionSpecification implements Specification<BitacoraMedi
         Join<BitacoraMedicionEntity, MedidoresEntity> join = root.join("medidor");
             return cb.equal(join.get("idMedidor"), idMedidor);
         };
+    }
+
+    /** Lecturas de cualquiera de los medidores dados (p. ej. la cadena de reemplazos), en una sola consulta. */
+    public static Specification<BitacoraMedicionEntity> filterByIdMedidorIn(Collection<UUID> idsMedidor) {
+        return (root, query, cb) -> root.join("medidor").get("idMedidor").in(idsMedidor);
     }
 
     private Specification<BitacoraMedicionEntity> filterById(String id){

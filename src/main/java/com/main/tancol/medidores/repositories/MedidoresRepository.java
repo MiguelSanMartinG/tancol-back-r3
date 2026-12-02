@@ -7,6 +7,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -33,4 +35,8 @@ public interface MedidoresRepository extends JpaRepository<MedidoresEntity, UUID
 
     @EntityGraph(attributePaths = "medidoresHijos")
     List<MedidoresEntity> findByIdMedidorIn(Collection<UUID> ids);
+
+    /** Id del medidor al que reemplazó el medidor dado; vacío si no reemplazó a ninguno. */
+    @Query("select m.reemplazaA.idMedidor from MedidoresEntity m where m.idMedidor = :id")
+    Optional<UUID> findIdReemplazaA(@Param("id") UUID id);
 }

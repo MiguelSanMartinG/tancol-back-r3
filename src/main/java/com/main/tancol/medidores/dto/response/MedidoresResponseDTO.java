@@ -2,9 +2,11 @@ package com.main.tancol.medidores.dto.response;
 
 import com.main.tancol.almacen.dto.response.UnidadesMedidaResponseDTO;
 import com.main.tancol.medidores.enums.TiposAgua;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -24,6 +26,10 @@ public class MedidoresResponseDTO {
     private MedidorRefDTO reemplazadoPor;
     private MedidorRefDTO reemplazaA;
     private LocalDateTime fechaReemplazo;
+    /** Solo en GET medidores/{id}: cadena de medidores que este reemplazó, del más reciente al más antiguo. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Setter
+    private List<ReemplazoMedidorDTO> reemplazos;
     private LocalDateTime fechaUltimaMedicion;
     private List<SistemasDeAlmacenamientoResponseDTO> sistemasDeAlmacenamiento;
     private UnidadesMedidaResponseDTO unidadMedida;
