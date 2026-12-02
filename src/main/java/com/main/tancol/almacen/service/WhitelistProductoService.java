@@ -6,6 +6,7 @@ import com.main.tancol.almacen.dto.request.WhitelistConfiguracionRequestDTO;
 import com.main.tancol.almacen.dto.request.WhitelistProductoRequestDTO;
 import com.main.tancol.almacen.dto.request.WhitelistProductoUpdateRequestDTO;
 import com.main.tancol.almacen.dto.response.ProductosPermitidosResponseDTO;
+import com.main.tancol.almacen.dto.response.WhitelistAccesoProductoResponseDTO;
 import com.main.tancol.almacen.dto.response.WhitelistAsignacionResponseDTO;
 import com.main.tancol.almacen.dto.response.WhitelistConfiguracionResponseDTO;
 import com.main.tancol.almacen.dto.response.WhitelistProductoResponseDTO;
@@ -32,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -185,6 +187,53 @@ public class WhitelistProductoService implements IWhitelistProductoService {
                         : DepartamentoMapper.DepartamentoEntityToResponseSimpleDTO(empleado.getDepartamento()))
                 .productos(productos.stream().map(ProductoValueMapper::ProductEntityToSimpleResponse).toList())
                 .build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public WhitelistAccesoProductoResponseDTO accesoPorProducto(UUID idProducto) {
+        ProductoBasicoEntity producto = productoRepository.findById(idProducto)
+                .filter(p -> !p.isDeleted())
+                .orElseThrow(() -> new IDNotFound("No se encontró el producto"));
+        // Solo lectura: si la configuración aún no existe, la whitelist está apagada (mismo valor que crearConfiguracion).
+        boolean usarWhitelist = configuracionRepository.findById(AlmacenConfiguracionEntity.ID_GLOBAL)
+                .map(AlmacenConfiguracionEntity::isUsarWhitelist)
+                .orElse(false);
+        if (!usarWhitelist) {
+            return new WhitelistAccesoProductoResponseDTO(producto.getId(), List.of(), List.of());
+        }
+
+        List<Object[]> filasDepartamento = repository.departamentosConAcceso(producto.getId());
+        Map<UUID, Long> totales = new HashMap<>();
+        if (!filasDepartamento.isEmpty()) {
+            List<UUID> ids = filasDepartamento.stream().map(fila -> (UUID) fila[0]).toList();
+            for (Object[] fila : repository.empleadosActivosPorDepartamento(ids)) {
+                totales.put((UUID) fila[0], numero(fila[1]));
+            }
+        }
+        List<WhitelistAccesoProductoResponseDTO.DepartamentoAcceso> departamentos = filasDepartamento.stream()
+                .map(fila -> {
+                    long conAcceso = numero(fila[2]);
+                    return new WhitelistAccesoProductoResponseDTO.DepartamentoAcceso(
+                            (UUID) fila[0],
+                            WhitelistProductoValueMapper.limpiar((String) fila[1]),
+                            conAcceso,
+                            Math.max(conAcceso, totales.getOrDefault((UUID) fila[0], conAcceso)));
+                })
+                .toList();
+
+        List<WhitelistAccesoProductoResponseDTO.EmpleadoAcceso> empleados = repository.empleadosConAcceso(producto.getId()).stream()
+                .map(fila -> new WhitelistAccesoProductoResponseDTO.EmpleadoAcceso(
+                        (UUID) fila[0],
+                        WhitelistProductoValueMapper.nombreCompleto((String) fila[1], (String) fila[2], (String) fila[3]),
+                        WhitelistProductoValueMapper.limpiar((String) fila[4])))
+                .toList();
+
+        return new WhitelistAccesoProductoResponseDTO(producto.getId(), departamentos, empleados);
+    }
+
+    private static long numero(Object valor) {
+        return valor == null ? 0L : ((Number) valor).longValue();
     }
 
     @Override

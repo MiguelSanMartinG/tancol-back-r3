@@ -345,19 +345,23 @@ public class LiquidacionService implements ILiquidacionService {
 
         List<LiquidacionEntity> entities = result.getContent();
         Map<UUID, Object[]> resumen = new HashMap<>();
+        Map<UUID, List<LiquidacionListResponseDTO.AyudanteResumen>> ayudantes = Map.of();
         if (!entities.isEmpty()) {
             List<UUID> ids = entities.stream().map(LiquidacionEntity::getIdLiquidacion).toList();
             for (Object[] row : repository.resumenPartidas(ids)) {
                 resumen.put((UUID) row[0], row);
             }
+            ayudantes = LiquidacionValueMapper.agruparAyudantes(repository.ayudantesPorLiquidacion(ids));
         }
+        Map<UUID, List<LiquidacionListResponseDTO.AyudanteResumen>> ayudantesPorLiquidacion = ayudantes;
 
         List<LiquidacionListResponseDTO> items = entities.stream()
                 .map(entity -> {
                     Object[] row = resumen.get(entity.getIdLiquidacion());
                     long partidas = row == null || row[1] == null ? 0L : ((Number) row[1]).longValue();
                     BigDecimal total = row == null ? BigDecimal.ZERO : toBigDecimal(row[2]);
-                    return LiquidacionValueMapper.LiquidacionEntityToListResponse(entity, partidas, total);
+                    return LiquidacionValueMapper.LiquidacionEntityToListResponse(entity, partidas, total,
+                            ayudantesPorLiquidacion.getOrDefault(entity.getIdLiquidacion(), List.of()));
                 })
                 .toList();
 

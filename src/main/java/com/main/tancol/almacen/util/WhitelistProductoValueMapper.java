@@ -34,11 +34,19 @@ public class WhitelistProductoValueMapper {
         if (empleado == null) {
             return "";
         }
-        StringBuilder nombre = new StringBuilder();
-        append(nombre, empleado.getNombre());
-        append(nombre, empleado.getPrimerApellido());
-        append(nombre, empleado.getSegundoApellido());
-        return nombre.toString().trim();
+        return nombreCompleto(empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido());
+    }
+
+    public static String nombreCompleto(String nombre, String primerApellido, String segundoApellido) {
+        StringBuilder completo = new StringBuilder();
+        append(completo, nombre);
+        append(completo, primerApellido);
+        append(completo, segundoApellido);
+        return completo.toString().trim();
+    }
+
+    public static String limpiar(String texto) {
+        return texto == null ? null : texto.trim();
     }
 
     private static void append(StringBuilder nombre, String parte) {
