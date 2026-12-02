@@ -22,6 +22,9 @@ public class ModuleValueMapper {
                 .name(dto.getName())
                 .ruta(dto.getRutaModulo())
                 .parent(ObjectUtils.isEmpty(dto.getParent())? null: ModuleEntityToResponse(dto.getParent()))
+                .enabled(dto.isEnabled())
+                .createdAt(dto.getCreatedAt())
+                .updatedAt(dto.getUpdatedAt())
                 .build();
     }
 

@@ -1,5 +1,6 @@
 package com.main.tancol.medidores.util;
 
+import com.main.tancol.medidores.dto.response.MedidorPadreDTO;
 import com.main.tancol.medidores.dto.response.MedidorRefDTO;
 import com.main.tancol.almacen.entities.UnidadesMedidaEntity;
 import com.main.tancol.almacen.util.UnidadesMedidaValueMapper;
@@ -75,6 +76,7 @@ public class MedidoresValueMapper {
                 .reemplazadoPor(MedidorRefDTO.de(dto.getMedidorReemplazadoPor()))
                 .reemplazaA(MedidorRefDTO.de(dto.getReemplazaA()))
                 .fechaReemplazo(dto.getFechaReemplazo())
+                .medidorPadre(MedidorPadreDTO.de(dto.getMedidorPadre()))
                 .medidoresHijos(ObjectUtils.isNotEmpty(dto.getMedidoresHijos())
                         ? dto.getMedidoresHijos().stream().map(h -> MedidoresEntityToResponseSimple(h, estado)).toList()
                         : null)

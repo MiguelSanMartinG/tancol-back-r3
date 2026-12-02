@@ -28,6 +28,8 @@ public class MedidoresResponseDTO {
     private List<SistemasDeAlmacenamientoResponseDTO> sistemasDeAlmacenamiento;
     private UnidadesMedidaResponseDTO unidadMedida;
     private List<MedidoresResponseSimpleDTO> medidoresHijos;
+    /** Medidor al que pertenece este; null si es raíz. */
+    private MedidorPadreDTO medidorPadre;
     private Boolean enabled;
     /** Existe bitácora registrada hoy para este medidor. */
     private Boolean bitacoraHoy;

@@ -6,8 +6,10 @@ import com.main.tancol.permisos.dto.request.RoleRequestDTO;
 import com.main.tancol.permisos.dto.response.RoleResponseDTO;
 import com.main.tancol.permisos.entities.RoleEntity;
 import com.main.tancol.permisos.repositories.ModuleRepository;
+import com.main.tancol.permisos.repositories.ProfileRepository;
 import com.main.tancol.permisos.repositories.RoleRepository;
 import com.main.tancol.permisos.service.interfaces.IRoleService;
+import com.main.tancol.permisos.util.ProfileSpecification;
 import com.main.tancol.permisos.util.RoleSpecification;
 import com.main.tancol.permisos.util.RoleValueMapper;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,7 @@ public class RoleService implements IRoleService {
     private final ModuleRepository moduleRepository;
     private final EmpleadosRepository empleadosRepository;
     private final RoleRepository roleRepository;
+    private final ProfileRepository profileRepository;
 
 
     @Override
@@ -43,7 +46,10 @@ public class RoleService implements IRoleService {
     @Override
     public RoleResponseDTO getById(Long id) {
         RoleEntity rol = roleRepository.findById(id).orElseThrow(()-> new IDNotFound("id no encntrada"));
-        return RoleValueMapper.RoleEntityToResponse(rol);
+        // Mismo filtro que GET Profile?idRole= (perfiles no borrados, con módulo cargado).
+        var perfiles = profileRepository.findAll(
+                new ProfileSpecification().getSpecificationByFilters(Map.of("idRole", String.valueOf(id))));
+        return RoleValueMapper.RoleEntityToResponse(rol, perfiles);
     }
 
     @Override
