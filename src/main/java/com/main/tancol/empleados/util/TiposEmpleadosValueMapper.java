@@ -21,7 +21,7 @@ public class TiposEmpleadosValueMapper {
                 .idTipoEmpleado(dto.getId())
                 .nombre(dto.getNombre())
                 .alias(dto.getAlias())
-                .empleados(dto.getEmpleadosEntities() != null ? dto.getEmpleadosEntities().stream().map(EmpleadosValueMapper::EmpleadosEntityToResponse).toList() : null)
+                .empleados(EmpleadosValueMapper.EmpleadosEntitiesToNestedResponse(dto.getEmpleadosEntities()))
                 .updatedAt(dto.getUpdatedAt())
                 .createdAt(dto.getCreatedAt())
                 .enabled(dto.isEnabled())

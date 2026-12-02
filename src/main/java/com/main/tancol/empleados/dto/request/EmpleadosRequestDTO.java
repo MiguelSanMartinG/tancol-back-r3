@@ -1,5 +1,7 @@
 package com.main.tancol.empleados.dto.request;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.main.tancol.common.util.RangoFechasDeserializer;
 import com.main.tancol.empleados.enums.TipoContratacion;
 import java.time.LocalDate;
 import jakarta.validation.constraints.NotBlank;
@@ -24,6 +26,8 @@ public class EmpleadosRequestDTO {
     UUID idDepartamento;
     String correo;
     String telefono;
+    /** Acepta fecha sola (AAAA-MM-DD, como la regresa el GET) o fecha y hora. */
+    @JsonDeserialize(using = RangoFechasDeserializer.Inicio.class)
     LocalDateTime fechaNacimiento;
     String nombreUsuario;
     String password;

@@ -74,8 +74,7 @@ public class DepartamentoMapper {
                 .createdAt(dto.getCreatedAt())
                 .updatedAt(dto.getUpdatedAt())
                 .status(dto.isEnabled())
-                .empleados(dto.getEmpleadosEntities() == null ? null :
-                        dto.getEmpleadosEntities().stream().map(EmpleadosValueMapper::EmpleadosEntityToResponse).toList())
+                .empleados(EmpleadosValueMapper.EmpleadosEntitiesToNestedResponse(dto.getEmpleadosEntities()))
                 .build();
     }
 

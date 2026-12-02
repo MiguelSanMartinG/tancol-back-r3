@@ -99,6 +99,33 @@ public class EmpleadosValueMapper {
                 .build();
     }
 
+    /**
+     * Empleado dentro de otro catálogo (empleados[] de departamento o tipo de empleado): la misma forma que
+     * {@link #EmpleadosEntityToResponse}, con los nombres sin espacios sobrantes.
+     */
+    public static EmpleadosResponseDTO EmpleadosEntityToNestedResponse(EmpleadosEntity dto) {
+        EmpleadosResponseDTO respuesta = EmpleadosEntityToResponse(dto);
+        if (respuesta == null) return null;
+        return respuesta.toBuilder()
+                .nombre(recortar(respuesta.getNombre()))
+                .apellidoPaterno(recortar(respuesta.getApellidoPaterno()))
+                .apellidoMaterno(recortar(respuesta.getApellidoMaterno()))
+                .build();
+    }
+
+    /** Empleados no borrados de una relación, en la forma de {@link #EmpleadosEntityToNestedResponse}. */
+    public static java.util.List<EmpleadosResponseDTO> EmpleadosEntitiesToNestedResponse(java.util.List<EmpleadosEntity> empleados) {
+        if (empleados == null) return null;
+        return empleados.stream()
+                .filter(e -> e != null && !e.isDeleted())
+                .map(EmpleadosValueMapper::EmpleadosEntityToNestedResponse)
+                .toList();
+    }
+
+    private static String recortar(String valor) {
+        return valor == null ? null : valor.strip();
+    }
+
     public static EmpleadosBasicResponseDTO EmpleadosEntityToBasicResponse(EmpleadosEntity dto){
         return  EmpleadosBasicResponseDTO.builder()
                 .idEmpleado(dto.getId())

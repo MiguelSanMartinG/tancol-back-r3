@@ -1,5 +1,6 @@
 package com.main.tancol.empleados.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.main.tancol.empleados.enums.TipoContratacion;
 import java.time.LocalDate;
 import com.main.tancol.permisos.dto.response.RoleResponseDTO;
@@ -22,6 +23,8 @@ public class EmpleadosResponseDTO {
     private String apellidoPaterno;
     private String apellidoMaterno;
     private String email;
+    /** Solo la fecha (AAAA-MM-DD) o null; la columna es timestamp, pero la hora no se usa. */
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private LocalDateTime fechaNacimiento;
     private String telefono;
     private LocalDateTime createdAt;
