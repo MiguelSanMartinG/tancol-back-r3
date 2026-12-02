@@ -4,6 +4,7 @@ import com.main.tancol.liquidacion.enums.EstadosLiquidacion;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -22,7 +23,8 @@ public record LiquidacionListResponseDTO(
         EstadosLiquidacion estadosLiquidacion,
         boolean origenBitacora,
         LocalDateTime createdAt,
-        LocalDateTime updatedAt
+        LocalDateTime updatedAt,
+        List<AyudanteResumen> ayudantes
 ) {
     public record RutaResumen(UUID id, String nombre, String numero) {
     }
@@ -33,6 +35,15 @@ public record LiquidacionListResponseDTO(
             String apellidoPaterno,
             String apellidoMaterno,
             String nombreUsuario
+    ) {
+    }
+
+    /** Ayudante de la liquidación (de totalizados[].choferes[].ayudantes[] del detalle), sin repetir. */
+    public record AyudanteResumen(
+            UUID idEmpleado,
+            String nombre,
+            String apellidoPaterno,
+            String apellidoMaterno
     ) {
     }
 }

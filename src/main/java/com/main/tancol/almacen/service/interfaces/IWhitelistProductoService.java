@@ -6,6 +6,7 @@ import com.main.tancol.almacen.dto.request.WhitelistConfiguracionRequestDTO;
 import com.main.tancol.almacen.dto.request.WhitelistProductoRequestDTO;
 import com.main.tancol.almacen.dto.request.WhitelistProductoUpdateRequestDTO;
 import com.main.tancol.almacen.dto.response.ProductosPermitidosResponseDTO;
+import com.main.tancol.almacen.dto.response.WhitelistAccesoProductoResponseDTO;
 import com.main.tancol.almacen.dto.response.WhitelistAsignacionResponseDTO;
 import com.main.tancol.almacen.dto.response.WhitelistConfiguracionResponseDTO;
 import com.main.tancol.almacen.dto.response.WhitelistProductoResponseDTO;
@@ -33,6 +34,8 @@ public interface IWhitelistProductoService {
     WhitelistAsignacionResponseDTO asignarDepartamento(WhitelistAsignacionDepartamentoRequestDTO dto);
 
     ProductosPermitidosResponseDTO productosPermitidos(UUID idEmpleado);
+
+    WhitelistAccesoProductoResponseDTO accesoPorProducto(UUID idProducto);
 
     WhitelistConfiguracionResponseDTO configuracion();
 

@@ -5,8 +5,10 @@ import com.main.tancol.producto.dto.request.comercial.CategoriaProductoComercial
 import com.main.tancol.producto.dto.response.comercial.CategoriaProductoComercialResponseDTO;
 import com.main.tancol.producto.dto.response.comercial.CategoriaProductoComercialSimpleResponseDTO;
 import com.main.tancol.producto.entities.comerciales.CategoriaProductoComercialEntity;
+import com.main.tancol.producto.entities.comerciales.ProductoComercialEntity;
 
 import java.util.ArrayList;
+import java.util.Collection;
 
 public class CategoriaProductoComercialValueMapper {
 
@@ -19,10 +21,19 @@ public class CategoriaProductoComercialValueMapper {
     }
 
     public static CategoriaProductoComercialResponseDTO CategoriaProductoComercialEntityToResponse(CategoriaProductoComercialEntity dto) {
+        return CategoriaProductoComercialEntityToResponse(dto, null);
+    }
+
+    /** Con {@code productos} llena {@code productoList} (sin los borrados); con {@code null} queda en null como antes. */
+    public static CategoriaProductoComercialResponseDTO CategoriaProductoComercialEntityToResponse(
+            CategoriaProductoComercialEntity dto, Collection<ProductoComercialEntity> productos) {
         return CategoriaProductoComercialResponseDTO.builder()
                 .idCategoriaComercial(dto.getId())
                 .nombre(dto.getNombre())
-                .productoList(null)
+                .productoList(productos == null ? null : productos.stream()
+                        .filter(p -> p != null && !p.isDeleted())
+                        .map(ProductoComercialValueMapper::ProductoComercialEntityToResponse)
+                        .toList())
                 .createdAt(dto.getCreatedAt())
                 .updatedAt(dto.getUpdatedAt())
                 .enabled(dto.isEnabled())

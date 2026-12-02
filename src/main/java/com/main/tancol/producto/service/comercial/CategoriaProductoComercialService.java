@@ -10,6 +10,7 @@ import com.main.tancol.producto.util.comercial.CategoriaProductoComercialSpecifi
 import com.main.tancol.producto.util.comercial.CategoriaProductoComercialValueMapper;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -32,9 +33,10 @@ public class CategoriaProductoComercialService implements ICategoriaProductoCome
     }
 
     @Override
+    @Transactional(readOnly = true)
     public CategoriaProductoComercialResponseDTO getById(UUID id) {
         CategoriaProductoComercialEntity entity = repository.findById(id).orElseThrow(() -> new IDNotFound("No se encontró la la categoria"));
-        return CategoriaProductoComercialValueMapper.CategoriaProductoComercialEntityToResponse(entity);
+        return CategoriaProductoComercialValueMapper.CategoriaProductoComercialEntityToResponse(entity, entity.getProductosComerciales());
     }
 
     @Override

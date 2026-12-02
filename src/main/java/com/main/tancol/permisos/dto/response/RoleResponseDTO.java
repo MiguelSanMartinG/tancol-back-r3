@@ -1,8 +1,12 @@
 package com.main.tancol.permisos.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 @AllArgsConstructor
 @Getter
@@ -10,5 +14,10 @@ import lombok.Getter;
 public class RoleResponseDTO {
     private Long id;
     private String name;
-    // Agrega m??s campos aqu??
+    private Boolean enabled;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    /** Solo en GET rol/{id}; en las demás respuestas no se incluye. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private List<RolePermisoDTO> permisos;
 }

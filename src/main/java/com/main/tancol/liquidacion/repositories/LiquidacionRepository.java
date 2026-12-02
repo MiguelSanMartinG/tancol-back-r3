@@ -45,4 +45,20 @@ public interface LiquidacionRepository extends CrudRepository<LiquidacionEntity,
             "where p.liquidacionOrigen.idLiquidacion in :ids " +
             "group by p.liquidacionOrigen.idLiquidacion")
     List<Object[]> resumenPartidas(@Param("ids") Collection<UUID> ids);
+
+    /**
+     * Ayudantes de una pagina de liquidaciones: [idLiquidacion, idEmpleado, nombre, primerApellido, segundoApellido].
+     * Mismo origen que el detalle (totalizados[].choferes[].ayudantes[].empleado): el ayudante cuelga de un
+     * totalizado de chofer (choferOrigen) que pertenece a la liquidacion. Una sola consulta por pagina.
+     */
+    @Query("select distinct l.idLiquidacion, e.id, e.nombre, e.primerApellido, e.segundoApellido " +
+            "from LiquidacionTotalizadoEmpleadoEntity a " +
+            "join a.empleado e " +
+            "join a.choferOrigen c " +
+            "join c.origenTotalizado t " +
+            "join t.liquidacionOrigen l " +
+            "where l.idLiquidacion in :ids " +
+            "and c.chofer = true " +
+            "order by l.idLiquidacion, e.nombre, e.primerApellido, e.segundoApellido, e.id")
+    List<Object[]> ayudantesPorLiquidacion(@Param("ids") Collection<UUID> ids);
 }

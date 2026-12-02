@@ -6,6 +6,7 @@ import com.main.tancol.almacen.dto.request.WhitelistConfiguracionRequestDTO;
 import com.main.tancol.almacen.dto.request.WhitelistProductoRequestDTO;
 import com.main.tancol.almacen.dto.request.WhitelistProductoUpdateRequestDTO;
 import com.main.tancol.almacen.dto.response.ProductosPermitidosResponseDTO;
+import com.main.tancol.almacen.dto.response.WhitelistAccesoProductoResponseDTO;
 import com.main.tancol.almacen.dto.response.WhitelistAsignacionResponseDTO;
 import com.main.tancol.almacen.dto.response.WhitelistConfiguracionResponseDTO;
 import com.main.tancol.almacen.dto.response.WhitelistProductoResponseDTO;
@@ -78,6 +79,12 @@ public class WhitelistProductoController {
     @Operation(summary = "Asigna los mismos productos a todos los empleados activos de un departamento")
     public ResponseEntity<WhitelistAsignacionResponseDTO> asignarDepartamento(@Valid @RequestBody WhitelistAsignacionDepartamentoRequestDTO dto) {
         return ResponseEntity.ok(service.asignarDepartamento(dto));
+    }
+
+    @GetMapping("/producto/{idProducto}")
+    @Operation(summary = "Departamentos y empleados con acceso a un insumo. Con la whitelist apagada, listas vacías")
+    public ResponseEntity<WhitelistAccesoProductoResponseDTO> accesoPorProducto(@PathVariable UUID idProducto) {
+        return ResponseEntity.ok(service.accesoPorProducto(idProducto));
     }
 
     @GetMapping("/{id}")
