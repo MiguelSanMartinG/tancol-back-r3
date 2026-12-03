@@ -92,6 +92,12 @@ public class ClienteEntity extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "origen_registro", nullable = false, length = 20, updatable = false)
     private OrigenRegistroCliente origenRegistro;
+    // --- Crédito (Buzón 22.3) ---
+
+    /** Límite de crédito; null = sin límite. */
+    @Column(name = "limite_credito", precision = 19, scale = 2)
+    private java.math.BigDecimal limiteCredito;
+
 
     /** Buzón 20: alta rápida (p. ej. desde la liquidación) que falta completar en Clientes. */
     @Column(name = "registro_incompleto", nullable = false)

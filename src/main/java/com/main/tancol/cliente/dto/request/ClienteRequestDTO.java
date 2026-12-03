@@ -31,5 +31,9 @@ public class ClienteRequestDTO {
     OrigenRegistroCliente origenRegistro;
     /** Buzón 20: null = al crear, true si el origen es LIQUIDACION; en el PUT, no cambia. */
     Boolean registroIncompleto;
+
+    // --- Crédito (Buzón 22.3) ---
+    /** Límite de crédito; null = sin límite. */
+    java.math.BigDecimal limiteCredito;
     // Agrega campos aqu??
 }

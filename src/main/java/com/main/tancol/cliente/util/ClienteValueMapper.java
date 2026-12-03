@@ -52,6 +52,7 @@ public class ClienteValueMapper {
                 .comentario(dto.getComentario())
                 .informacionFiscal(ObjectUtils.isEmpty(dto.getInformacionFiscal()) ? null : InformacionFiscalValueMapper.InformacionFiscalRequestToEntity(dto.getInformacionFiscal()))
                 .constanciaFiscal(ConstanciaFiscalDTO.aEntidad(dto.getConstanciaFiscal()))
+                .limiteCredito(dto.getLimiteCredito())
                 .build();
 
     }
@@ -86,6 +87,7 @@ public class ClienteValueMapper {
                 .esEmpleado(dto.isEsEmpleado())
                 .historialNombresComerciales(historialNombresComerciales != null ? historialNombresComerciales : Collections.emptyList())
                 .historialRazonesSociales(historialRazonesSociales != null ? historialRazonesSociales : Collections.emptyList())
+                .limiteCredito(dto.getLimiteCredito())
                 .build();
     }
 

@@ -19,5 +19,9 @@ public interface ProductoComercialRepository extends CrudRepository<ProductoCome
 
     void findByNombre(@NotNull(message = "Debe tener un nombre") String nombre);
 
-    boolean existsByNombre(String nombre);     // Agrega m??todos personalizados aqu??
+    boolean existsByNombre(String nombre);
+
+    boolean existsByCodigoBarrasAndDeletedFalse(String codigoBarras);
+
+    boolean existsByCodigoBarrasAndDeletedFalseAndIdNot(String codigoBarras, UUID id);     // Agrega m??todos personalizados aqu??
 }

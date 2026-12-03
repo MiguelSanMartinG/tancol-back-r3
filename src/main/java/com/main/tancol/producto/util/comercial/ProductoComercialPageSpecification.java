@@ -30,7 +30,8 @@ public class ProductoComercialPageSpecification implements Specification<Product
             predicates.add(cb.or(
                     cb.like(cb.lower(root.get("nombre")), pattern),
                     cb.like(cb.lower(root.get("sku")), pattern),
-                    cb.like(cb.lower(root.get("alias")), pattern)
+                    cb.like(cb.lower(root.get("alias")), pattern),
+                    cb.like(cb.lower(root.get("codigoBarras")), pattern)
             ));
         }
         for (Map.Entry<String, String> entry : filters.entrySet()) {
@@ -47,6 +48,7 @@ public class ProductoComercialPageSpecification implements Specification<Product
             case "sku" -> PagePredicates.like(cb, root.get("sku"), value);
             case "nombre" -> PagePredicates.like(cb, root.get("nombre"), value);
             case "alias" -> PagePredicates.like(cb, root.get("alias"), value);
+            case "codigoBarras" -> PagePredicates.like(cb, root.get("codigoBarras"), value);
             case "presentacion" -> PagePredicates.longRange(cb, root.get("presentacion"), value);
             case "precio" -> PagePredicates.decimalRange(cb, root.get("precio"), value);
             case "enabled" -> cb.equal(root.get("enabled"), PagePredicates.bool(value, key));

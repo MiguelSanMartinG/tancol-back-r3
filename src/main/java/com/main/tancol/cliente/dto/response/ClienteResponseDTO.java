@@ -39,4 +39,7 @@ public class ClienteResponseDTO {
     private boolean registroIncompleto;
     private List<String> historialNombresComerciales;
     private List<String> historialRazonesSociales;
+
+    // --- Crédito (Buzón 22.3) ---
+    private java.math.BigDecimal limiteCredito;
 }

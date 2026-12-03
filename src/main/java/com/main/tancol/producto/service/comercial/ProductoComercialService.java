@@ -4,6 +4,7 @@ import com.main.tancol.almacen.entities.UnidadesMedidaEntity;
 import com.main.tancol.almacen.repositories.UnidadesMedidaRepository;
 import com.main.tancol.common.dto.CatalogPage;
 import com.main.tancol.common.dto.PageResponse;
+import com.main.tancol.common.exceptions.exeption.GenericExeption;
 import com.main.tancol.common.exeptions.IDNotFound;
 import com.main.tancol.producto.dto.request.comercial.ProductoComercialRequestDTO;
 import com.main.tancol.producto.dto.response.comercial.ProductoComercialResponseDTO;
@@ -48,6 +49,7 @@ public class ProductoComercialService implements IProductoComercialService {
         }
 
         ProductoComercialEntity entity = ProductoComercialValueMapper.ProductoComercialRequestToEntity(dto,categoria,unidadesMedida);
+        validarCodigoBarrasDisponible(entity.getCodigoBarras(), null);
         return ProductoComercialValueMapper.ProductoComercialEntityToResponse(this.repository.save(entity));
     }
 
@@ -71,6 +73,9 @@ public class ProductoComercialService implements IProductoComercialService {
         producto.setDescripcion(dto.getDescripcion());
         producto.setPrecio(dto.getPrecio());
         producto.setAlias(dto.getAlias());
+        String codigoBarras = ProductoComercialValueMapper.normalizarCodigoBarras(dto.getCodigoBarras());
+        validarCodigoBarrasDisponible(codigoBarras, id);
+        producto.setCodigoBarras(codigoBarras);
         producto.setCategoriaProductoComercialEntity(categoria);
         producto.setIdImagen(dto.getIdImagen());
         producto.setSku(dto.getSku());
@@ -79,6 +84,19 @@ public class ProductoComercialService implements IProductoComercialService {
         producto.setPresentacion(dto.getPresentacion());
         return ProductoComercialValueMapper.ProductoComercialEntityToResponse(repository.save(producto));
 
+    }
+
+    /** 409 si otro producto no borrado ya usa el código de barras (Buzón 22.1). */
+    private void validarCodigoBarrasDisponible(String codigoBarras, UUID idActual) {
+        if (codigoBarras == null) {
+            return;
+        }
+        boolean enUso = idActual == null
+                ? repository.existsByCodigoBarrasAndDeletedFalse(codigoBarras)
+                : repository.existsByCodigoBarrasAndDeletedFalseAndIdNot(codigoBarras, idActual);
+        if (enUso) {
+            throw new GenericExeption("El código de barras " + codigoBarras + " ya está asignado a otro producto");
+        }
     }
 
     @Override
@@ -95,7 +113,7 @@ public class ProductoComercialService implements IProductoComercialService {
     }
 
     private static final Set<String> PAGE_FILTERS = Set.of(
-            "sku", "nombre", "alias", "presentacion", "precio", "enabled", "createdAt", "updatedAt"
+            "sku", "nombre", "alias", "codigoBarras", "presentacion", "precio", "enabled", "createdAt", "updatedAt"
     );
     private static final Map<String, String> PAGE_SORTS = Map.of(
             "sku", "sku",

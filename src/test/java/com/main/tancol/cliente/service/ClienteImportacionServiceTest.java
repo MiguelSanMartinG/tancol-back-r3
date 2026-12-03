@@ -139,7 +139,7 @@ class ClienteImportacionServiceTest {
                 .rfc("")
                 .build();
         ClienteRequestDTO dto = new ClienteRequestDTO("ABARROTES LUPITA", null, null, null, null,
-                "", "222", null, fiscal, null, null, null, null);
+                "", "222", null, fiscal, null, null, null, null, null);
 
         List<ImportacionResultadoDTO> r = service.importar(lote(true, fila(7, dto)));
 
@@ -225,7 +225,7 @@ class ClienteImportacionServiceTest {
 
     private static ClienteRequestDTO alta(String nombre, String tipoPago, Long dias) {
         return new ClienteRequestDTO(nombre, ID_TIPO, tipoPago, dias, FECHA,
-                null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null);
     }
 
     private static ClienteEntity existente(String nombre) {

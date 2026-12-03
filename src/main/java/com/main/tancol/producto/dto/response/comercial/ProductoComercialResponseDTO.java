@@ -17,6 +17,7 @@ public class ProductoComercialResponseDTO {
     private CategoriaProductoComercialSimpleResponseDTO categoriaProductoComercial;
     private String nombre;
     private String alias;
+    private String codigoBarras;
     private String descripcion;
     private String idImagen;
     private BigDecimal precio;

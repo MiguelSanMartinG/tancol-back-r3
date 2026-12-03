@@ -118,6 +118,7 @@ public class ClienteService implements IClienteService {
                 .orElseThrow(() -> new IDNotFound("No se encontró el tipo de cliente"));
 
         validarNombreDisponible(dto.getNombreComercial(), null);
+        CreditoClienteCalculadora.validarLimite(dto.getLimiteCredito());
         ClienteEntity cliente = ClienteValueMapper.ClienteRequestToEntity(dto , query, tipoPago, ruta);
         cliente.setIdCliente(getNextIdExterno());
 
@@ -257,6 +258,8 @@ public class ClienteService implements IClienteService {
         if (dto.getRegistroIncompleto() != null) {
             query.setRegistroIncompleto(dto.getRegistroIncompleto());
         }
+        CreditoClienteCalculadora.validarLimite(dto.getLimiteCredito());
+        query.setLimiteCredito(dto.getLimiteCredito());
         ClienteEntity guardado = repository.save(query);
         Map<UUID, Map<TipoNombreHistorial, List<String>>> historiales =
                 cargarUltimosHistoriales(List.of(guardado.getId()));

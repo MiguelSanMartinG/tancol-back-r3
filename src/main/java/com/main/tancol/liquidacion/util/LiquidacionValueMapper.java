@@ -2,6 +2,7 @@ package com.main.tancol.liquidacion.util;
 
 
 import com.main.tancol.empleados.entities.EmpleadosEntity;
+import com.main.tancol.liquidacion.dto.ConteoEfectivoDTO;
 import com.main.tancol.liquidacion.dto.request.LiquidacionRequestDTO;
 import com.main.tancol.liquidacion.dto.response.LiquidacionListResponseDTO;
 import com.main.tancol.liquidacion.dto.response.LiquidacionResponseDTO;
@@ -29,6 +30,7 @@ public class LiquidacionValueMapper {
                 .bloqueNota(dto.getBloqueNota())
                 .estadosLiquidacion(ObjectUtils.isNotEmpty(dto.getEstado())? dto.getEstado(): EstadosLiquidacion.PENDIENTE)
                 .observaciones(dto.getObservaciones())
+                .conteoEfectivo(ConteoEfectivoDTO.normalizar(dto.getConteoEfectivo()))
                 .liquidacionPartida(new LinkedList<>())
                 .totalesPorProductos(new LinkedList<>())
                 .build();
@@ -57,6 +59,7 @@ public class LiquidacionValueMapper {
                 .motivoCancelacion(dto.getMotivoCancelacion())
                 .usuarioCancelacion(dto.getUsuarioCancelacion())
                 .fechaCancelacion(dto.getFechaCancelacion())
+                .conteoEfectivo(dto.getConteoEfectivo())
                 .build();
     }
 

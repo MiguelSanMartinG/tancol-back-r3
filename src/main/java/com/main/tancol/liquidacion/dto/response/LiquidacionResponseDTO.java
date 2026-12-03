@@ -1,5 +1,7 @@
 package com.main.tancol.liquidacion.dto.response;
 
+import com.main.tancol.liquidacion.dto.ConteoEfectivoDTO;
+
 import com.main.tancol.liquidacion.entities.LiquidacionEntity;
 import com.main.tancol.liquidacion.enums.EstadosLiquidacion;
 import com.main.tancol.logistica.dto.response.RutasResponseDTO;
@@ -34,4 +36,5 @@ public class LiquidacionResponseDTO{
     String motivoCancelacion;
     String usuarioCancelacion;
     LocalDateTime fechaCancelacion;
+    ConteoEfectivoDTO conteoEfectivo;
 }
