@@ -5,6 +5,7 @@ import com.main.tancol.common.exceptions.exeption.EmailAlreadyExist;
 import com.main.tancol.common.exceptions.exeption.FilterNotFound;
 import com.main.tancol.common.exceptions.exeption.GenericExeption;
 import com.main.tancol.common.exeptions.IDNotFound;
+import com.main.tancol.common.exceptions.exeption.PermisoDenegadoException;
 import com.main.tancol.common.exceptions.exeption.PropiedaDuplicada;
 import com.main.tancol.common.exceptions.exeption.RangoFechasInvalidoException;
 import com.main.tancol.common.exceptions.exeption.SinAccesoException;
@@ -72,6 +73,14 @@ public class GlobalExceptionHandler {
                 HttpStatus.UNAUTHORIZED.value(), exception.getMessage(), request.getRequestURI(), LocalDateTime.now());
         log.error("{}", response);
         return new ResponseEntity<>(response, HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler({PermisoDenegadoException.class})
+    public ResponseEntity<RestErrorResponse> handler(PermisoDenegadoException exception, HttpServletRequest request) {
+        var response = new RestErrorResponse(
+                HttpStatus.FORBIDDEN.value(), exception.getMessage(), request.getRequestURI(), LocalDateTime.now());
+        log.warn("{}", response);
+        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler({RangoFechasInvalidoException.class})
