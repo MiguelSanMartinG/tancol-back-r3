@@ -15,6 +15,8 @@ public class ProductoComercialRequestDTO {
     String descripcion;
     String sku;
     String alias;
+    /** Opcional; único entre los productos no borrados. */
+    String codigoBarras;
     @NotNull(message = "Debe pasar un UUID Valido")
     UUID idCategoriaComercial;
     String idImagen;

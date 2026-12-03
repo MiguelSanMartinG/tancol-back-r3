@@ -16,6 +16,7 @@ public class ProductoComercialValueMapper {
         return ProductoComercialEntity.builder()
                 .nombre(dto.getNombre())
                 .alias(dto.getAlias())
+                .codigoBarras(normalizarCodigoBarras(dto.getCodigoBarras()))
                 .categoriaProductoComercialEntity(categoria)
                 .precio(dto.getPrecio())
                 .sku(dto.getSku())
@@ -33,6 +34,7 @@ public class ProductoComercialValueMapper {
                 .idProductoComercial(dto.getId())
                 .nombre(dto.getNombre())
                 .alias(dto.getAlias())
+                .codigoBarras(dto.getCodigoBarras())
                 .precio(dto.getPrecio())
                 .sku(dto.getSku())
                 .presentacion(dto.getPresentacion())
@@ -44,6 +46,13 @@ public class ProductoComercialValueMapper {
                 .categoriaProductoComercial(CategoriaProductoComercialValueMapper.CategoriaProductoComercialEntityToSimpleResponse(dto.getCategoriaProductoComercialEntity()))
                 .unidadMedidaDefault(ObjectUtils.isNotEmpty(dto.getUnidadMedidaDefault()) ? UnidadesMedidaValueMapper.UnidadesMedidaEntityToResponse(dto.getUnidadMedidaDefault()) : null)
                 .build();
+    }
+
+    /** Recorta el código de barras; vacío o en blanco = sin código (null). */
+    public static String normalizarCodigoBarras(String codigoBarras) {
+        if (codigoBarras == null) return null;
+        String recortado = codigoBarras.trim();
+        return recortado.isEmpty() ? null : recortado;
     }
 
     public static ProductoComercialResponseBasicoDTO ProductoComercialEntityToResponseBasico(ProductoComercialEntity dto){

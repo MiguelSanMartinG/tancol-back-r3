@@ -10,6 +10,7 @@ import com.main.tancol.common.exeptions.IDNotFound;
 import com.main.tancol.common.service.FolioService;
 import com.main.tancol.empleados.entities.EmpleadosEntity;
 import com.main.tancol.empleados.helpers.EmpleadoContext;
+import com.main.tancol.liquidacion.dto.ConteoEfectivoDTO;
 import com.main.tancol.liquidacion.dto.request.CancelacionLiquidacionRequestDTO;
 import com.main.tancol.liquidacion.dto.request.CancelacionPartidaRequestDTO;
 import com.main.tancol.liquidacion.dto.request.LiquidacionRequestDTO;
@@ -66,6 +67,8 @@ public class LiquidacionService implements ILiquidacionService {
     @Override
     @Transactional
     public LiquidacionResponseDTO create(LiquidacionRequestDTO dto) {
+        // Se valida fuera del try para que un conteo inválido responda 409 y no 500.
+        ConteoEfectivoDTO.normalizar(dto.getConteoEfectivo());
 
         try{
             LiquidacionEntity entity = LiquidacionValueMapper.LiquidacionRequestToEntity(dto);
@@ -160,6 +163,9 @@ public class LiquidacionService implements ILiquidacionService {
         liquidacion.setBloqueNota(liquidacion.getBloqueNota());
         liquidacion.setTurno(TurnoLiquidacion.normalizar(dto.getTurno(), route));
         liquidacion.setObservaciones(dto.getObservaciones());
+        if (dto.getConteoEfectivo() != null) {
+            liquidacion.setConteoEfectivo(ConteoEfectivoDTO.normalizar(dto.getConteoEfectivo()));
+        }
         liquidacion.setEstadosLiquidacion(liquidacion.getEstadosLiquidacion());
 
     }

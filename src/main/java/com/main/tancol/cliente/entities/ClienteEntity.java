@@ -87,6 +87,12 @@ public class ClienteEntity extends BaseEntity {
     @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ClienteProductoEntity> clienteProductoRel = new LinkedHashSet<>();
 
+    // --- Crédito (Buzón 22.3) ---
+
+    /** Límite de crédito; null = sin límite. */
+    @Column(name = "limite_credito", precision = 19, scale = 2)
+    private java.math.BigDecimal limiteCredito;
+
 
 
 }

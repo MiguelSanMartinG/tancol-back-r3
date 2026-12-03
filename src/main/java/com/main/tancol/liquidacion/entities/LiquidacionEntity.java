@@ -1,5 +1,6 @@
 package com.main.tancol.liquidacion.entities;
 
+import com.main.tancol.liquidacion.dto.ConteoEfectivoDTO;
 import com.main.tancol.liquidacion.enums.EstadosLiquidacion;
 import com.main.tancol.logistica.entities.rutas.RutasEntity;
 import jakarta.persistence.*;
@@ -113,6 +114,11 @@ public class LiquidacionEntity {
     @Column(name = "fecha_cancelacion")
     @JdbcTypeCode(SqlTypes.TIMESTAMP)
     private LocalDateTime fechaCancelacion;
+
+    /** Conteo de efectivo del cierre (Buzón 22.4); null = no se contó. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "conteo_efectivo", columnDefinition = "jsonb")
+    private ConteoEfectivoDTO conteoEfectivo;
 
 //    @Column(name = "comentario")
 //    private String comentario;

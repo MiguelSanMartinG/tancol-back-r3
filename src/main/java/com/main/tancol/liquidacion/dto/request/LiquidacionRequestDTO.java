@@ -1,5 +1,6 @@
 package com.main.tancol.liquidacion.dto.request;
 
+import com.main.tancol.liquidacion.dto.ConteoEfectivoDTO;
 import com.main.tancol.liquidacion.entities.LiquidacionEntity;
 import com.main.tancol.liquidacion.enums.EstadosLiquidacion;
 import jakarta.validation.constraints.NotNull;
@@ -25,4 +26,6 @@ public class LiquidacionRequestDTO implements Serializable {
     String observaciones;
     List<LiquidacionPartidaRequestDTO> partida;
     List<LiquidacionTotalizadoRequestDTO> totalizados;
+    /** Conteo de efectivo del cierre (Buzón 22.4); opcional. En PUT, null conserva el guardado. */
+    ConteoEfectivoDTO conteoEfectivo;
 }

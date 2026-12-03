@@ -45,6 +45,10 @@ public class ProductoComercialEntity extends BaseEntity {
     @Column(name="alias")
     private String alias;
 
+    /** Código de barras del envase (Buzón 22.1); opcional, único entre los no borrados. */
+    @Column(name = "codigo_barras", length = 64)
+    private String codigoBarras;
+
     @Column(name = "precio", precision = 19, scale = 2)
     private BigDecimal precio;
 

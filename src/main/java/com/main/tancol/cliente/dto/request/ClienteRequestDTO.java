@@ -26,5 +26,9 @@ public class ClienteRequestDTO {
     InformacionFiscalRequestDTO informacionFiscal;
     ConstanciaFiscalDTO constanciaFiscal;
     String comentario;
+
+    // --- Crédito (Buzón 22.3) ---
+    /** Límite de crédito; null = sin límite. */
+    java.math.BigDecimal limiteCredito;
     // Agrega campos aqu??
 }
