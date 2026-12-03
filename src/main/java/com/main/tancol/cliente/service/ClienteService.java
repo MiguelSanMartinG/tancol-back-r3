@@ -7,7 +7,11 @@ import com.main.tancol.cliente.dto.response.ClienteResponseDTO;
 import com.main.tancol.cliente.entities.ClienteEntity;
 import com.main.tancol.cliente.entities.ClienteNombreHistorialEntity;
 import com.main.tancol.cliente.entities.TipoClienteEntity;
+import com.main.tancol.cliente.enums.OrigenRegistroCliente;
 import com.main.tancol.cliente.enums.TipoNombreHistorial;
+import com.main.tancol.notificacion.service.NotificacionService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.main.tancol.cliente.repositories.ClienteNombreHistorialRepository;
 import com.main.tancol.cliente.repositories.ClienteRepository;
 import com.main.tancol.cliente.repositories.TiposClientesRepository;
@@ -52,6 +56,9 @@ public class ClienteService implements IClienteService {
     private final TiposClientesRepository tiposClientesRepository;
     private final RutasRepository rutasRepository;
     private final ClienteNombreHistorialRepository historialRepository;
+    private final NotificacionService notificacionService;
+
+    private static final Logger log = LoggerFactory.getLogger(ClienteService.class);
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -78,11 +85,13 @@ public class ClienteService implements IClienteService {
     public ClienteService(ClienteRepository repository,
                           TiposClientesRepository tiposClientesRepository,
                           RutasRepository rutasRepository,
-                          ClienteNombreHistorialRepository historialRepository) {
+                          ClienteNombreHistorialRepository historialRepository,
+                          NotificacionService notificacionService) {
         this.repository = repository;
         this.tiposClientesRepository = tiposClientesRepository;
         this.rutasRepository = rutasRepository;
         this.historialRepository = historialRepository;
+        this.notificacionService = notificacionService;
     }
 
 
@@ -113,7 +122,52 @@ public class ClienteService implements IClienteService {
         cliente.setIdCliente(getNextIdExterno());
 
         ClienteEntity newCliente = repository.save(cliente);
+        if (newCliente.getOrigenRegistro() == OrigenRegistroCliente.LIQUIDACION) {
+            avisarClientePorCompletar(newCliente, ruta);
+        }
         return ClienteValueMapper.ClienteEntityToResponse(newCliente);
+    }
+
+    /**
+     * Buzón 20: avisa a quien edita Clientes que hay un cliente registrado desde la liquidación.
+     * Si el aviso falla, el cliente ya quedó guardado: no se interrumpe la liquidación.
+     */
+    private void avisarClientePorCompletar(ClienteEntity cliente, RutasEntity ruta) {
+        try {
+            notificacionService.crearClientePorCompletar(
+                    cliente.getId(),
+                    cliente.getNombreComercial(),
+                    nombreRuta(ruta),
+                    nombreUsuario(EmpleadoContext.getEmpleadoActual()));
+        } catch (RuntimeException ex) {
+            log.warn("No se pudo crear el aviso CLIENTE_POR_COMPLETAR del cliente {}", cliente.getId(), ex);
+        }
+    }
+
+    /** Número de la ruta (p. ej. RP-05); si no tiene, su nombre. */
+    static String nombreRuta(RutasEntity ruta) {
+        if (ruta == null) {
+            return null;
+        }
+        if (StringUtils.hasText(ruta.getNumero())) {
+            return ruta.getNumero().trim();
+        }
+        return StringUtils.hasText(ruta.getNombre()) ? ruta.getNombre().trim() : null;
+    }
+
+    /** Nombre y primer apellido de quien registró; si no hay, su usuario. */
+    static String nombreUsuario(EmpleadosEntity empleado) {
+        if (empleado == null) {
+            return null;
+        }
+        String nombre = Stream.of(empleado.getNombre(), empleado.getPrimerApellido())
+                .filter(StringUtils::hasText)
+                .map(String::trim)
+                .collect(Collectors.joining(" "));
+        if (StringUtils.hasText(nombre)) {
+            return nombre;
+        }
+        return StringUtils.hasText(empleado.getNombreUsuario()) ? empleado.getNombreUsuario().trim() : null;
     }
 
     @Override
@@ -134,6 +188,7 @@ public class ClienteService implements IClienteService {
                 .correo(empleado.getCorreo())
                 .telefono(empleado.getTelefono())
                 .esEmpleado(true)
+                .origenRegistro(OrigenRegistroCliente.CATALOGO)
                 .build();
         cliente.setIdCliente(getNextIdExterno());
         repository.save(cliente);
@@ -198,6 +253,10 @@ public class ClienteService implements IClienteService {
         query.setInformacionFiscal(InformacionFiscalValueMapper.InformacionFiscalRequestToEntity(dto.getInformacionFiscal()));
         query.setComentario(dto.getComentario());
         query.setConstanciaFiscal(ConstanciaFiscalDTO.aEntidad(dto.getConstanciaFiscal()));
+        // Buzón 20: el origen no cambia; la marca solo se toca si viene (el front manda false al completar).
+        if (dto.getRegistroIncompleto() != null) {
+            query.setRegistroIncompleto(dto.getRegistroIncompleto());
+        }
         ClienteEntity guardado = repository.save(query);
         Map<UUID, Map<TipoNombreHistorial, List<String>>> historiales =
                 cargarUltimosHistoriales(List.of(guardado.getId()));
@@ -294,8 +353,11 @@ public class ClienteService implements IClienteService {
 
     private static final Set<String> PAGE_KEYS = Set.of("page", "pageSize", "search");
     private static final Set<String> FILTER_KEYS = Set.of(
-            "noCliente", "nombreComercial", "razonSocial", "idTipoDeCliente", "telefono", "fechaAlta", "createdAt", "updatedAt"
+            "noCliente", "nombreComercial", "razonSocial", "idTipoDeCliente", "telefono", "fechaAlta", "createdAt", "updatedAt",
+            "registroIncompleto"
     );
+    /** Buzón 20: la vista «Por completar» manda {@code registroIncompleto=true} sin el prefijo filter_. */
+    private static final String PARAM_REGISTRO_INCOMPLETO = "registroIncompleto";
     private static final Map<String, String> SORT_PATHS = Map.of(
             "noCliente", "idCliente",
             "nombreComercial", "nombreComercial",
@@ -321,6 +383,10 @@ public class ClienteService implements IClienteService {
         for (Map.Entry<String, String> entry : safeParams.entrySet()) {
             String key = entry.getKey();
             if (PAGE_KEYS.contains(key)) {
+                continue;
+            }
+            if (PARAM_REGISTRO_INCOMPLETO.equals(key)) {
+                filters.put(PARAM_REGISTRO_INCOMPLETO, entry.getValue());
                 continue;
             }
             if (key.startsWith("filter_")) {

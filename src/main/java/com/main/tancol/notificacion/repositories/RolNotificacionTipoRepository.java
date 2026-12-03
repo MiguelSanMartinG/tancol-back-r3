@@ -61,4 +61,38 @@ public interface RolNotificacionTipoRepository extends JpaRepository<RolNotifica
               AND m.name = :moduleName
             """)
     List<EmpleadosEntity> findDestinatarios(@Param("codigo") String codigo, @Param("moduleName") String moduleName);
+
+    /**
+     * Como {@link #findDestinatarios}, pero además el rol debe poder editar ({@code canUpdate}) en
+     * {@code modulePermiso}. Buzón 20: el aviso de cliente por completar solo va a quien edita Clientes.
+     */
+    @Query("""
+            SELECT DISTINCT e FROM EmpleadosEntity e
+            JOIN e.role r
+            JOIN RolNotificacionTipoEntity a ON a.role.id = r.id
+            JOIN a.tipo t
+            JOIN r.roleProfile p
+            JOIN p.module m
+            WHERE e.deleted = false
+              AND e.enabled = true
+              AND r.deleted = false
+              AND a.deleted = false
+              AND t.deleted = false
+              AND t.codigo = :codigo
+              AND p.deleted = false
+              AND p.canRead = true
+              AND m.deleted = false
+              AND m.name = :moduleName
+              AND EXISTS (
+                  SELECT 1 FROM ProfileEntity pe
+                  JOIN pe.module me
+                  WHERE pe.role.id = r.id
+                    AND pe.deleted = false
+                    AND pe.canUpdate = true
+                    AND me.deleted = false
+                    AND me.name = :modulePermiso)
+            """)
+    List<EmpleadosEntity> findDestinatariosConPermisoEdicion(@Param("codigo") String codigo,
+                                                             @Param("moduleName") String moduleName,
+                                                             @Param("modulePermiso") String modulePermiso);
 }

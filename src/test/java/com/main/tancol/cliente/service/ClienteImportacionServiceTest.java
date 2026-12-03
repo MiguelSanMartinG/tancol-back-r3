@@ -3,6 +3,7 @@ package com.main.tancol.cliente.service;
 import com.main.tancol.cliente.dto.request.ClienteRequestDTO;
 import com.main.tancol.cliente.entities.ClienteEntity;
 import com.main.tancol.cliente.entities.TipoClienteEntity;
+import com.main.tancol.cliente.enums.OrigenRegistroCliente;
 import com.main.tancol.cliente.enums.TipoNombreHistorial;
 import com.main.tancol.cliente.repositories.ClienteRepository;
 import com.main.tancol.cliente.repositories.TiposClientesRepository;
@@ -101,7 +102,10 @@ class ClienteImportacionServiceTest {
             return clientes.size() == 2
                     && clientes.get(0).getIdCliente() == 100
                     && clientes.get(1).getIdCliente() == 101
-                    && clientes.get(1).getTipoPago() == TipoPago.CREDITO;
+                    && clientes.get(1).getTipoPago() == TipoPago.CREDITO
+                    // Buzón 20: lo importado queda marcado como IMPORTACION y completo.
+                    && clientes.stream().allMatch(c -> c.getOrigenRegistro() == OrigenRegistroCliente.IMPORTACION
+                            && !c.isRegistroIncompleto());
         }));
     }
 
@@ -135,7 +139,7 @@ class ClienteImportacionServiceTest {
                 .rfc("")
                 .build();
         ClienteRequestDTO dto = new ClienteRequestDTO("ABARROTES LUPITA", null, null, null, null,
-                "", "222", null, fiscal, null, null);
+                "", "222", null, fiscal, null, null, null, null);
 
         List<ImportacionResultadoDTO> r = service.importar(lote(true, fila(7, dto)));
 
@@ -221,7 +225,7 @@ class ClienteImportacionServiceTest {
 
     private static ClienteRequestDTO alta(String nombre, String tipoPago, Long dias) {
         return new ClienteRequestDTO(nombre, ID_TIPO, tipoPago, dias, FECHA,
-                null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null);
     }
 
     private static ClienteEntity existente(String nombre) {

@@ -7,6 +7,7 @@ import com.main.tancol.cliente.dto.response.ClienteResponseBasicoDTO;
 import com.main.tancol.cliente.dto.response.ClienteResponseDTO;
 import com.main.tancol.cliente.entities.ClienteEntity;
 import com.main.tancol.cliente.entities.TipoClienteEntity;
+import com.main.tancol.cliente.enums.OrigenRegistroCliente;
 import com.main.tancol.logistica.entities.rutas.RutasEntity;
 import com.main.tancol.logistica.util.ruta.RutasValueMapper;
 import com.main.tancol.proveedor.enums.TipoPago;
@@ -21,8 +22,24 @@ public class ClienteValueMapper {
 
 
 
+    /** Buzón 20: origen al crear; si no viene, CATALOGO. */
+    public static OrigenRegistroCliente origenAlCrear(ClienteRequestDTO dto) {
+        return dto.getOrigenRegistro() != null ? dto.getOrigenRegistro() : OrigenRegistroCliente.CATALOGO;
+    }
+
+    /** Buzón 20: si no viene la marca, queda por completar todo lo que se registra desde la liquidación. */
+    public static boolean incompletoAlCrear(ClienteRequestDTO dto, OrigenRegistroCliente origen) {
+        if (dto.getRegistroIncompleto() != null) {
+            return dto.getRegistroIncompleto();
+        }
+        return origen == OrigenRegistroCliente.LIQUIDACION;
+    }
+
         public static ClienteEntity ClienteRequestToEntity(ClienteRequestDTO dto, TipoClienteEntity tipoClienteEntity, TipoPago tipoPago, RutasEntity rutasEntity) {
+        OrigenRegistroCliente origen = origenAlCrear(dto);
         return ClienteEntity.builder()
+                .origenRegistro(origen)
+                .registroIncompleto(incompletoAlCrear(dto, origen))
                 .nombreComercial(dto.getNombreComercial())
                 .tipoDeCliente(tipoClienteEntity)
                 .rutaAsociada(rutasEntity)
@@ -61,6 +78,8 @@ public class ClienteValueMapper {
                 .constanciaFiscal(ConstanciaFiscalDTO.desdeEntidad(dto.getConstanciaFiscal()))
                 .rutaAsociada(ObjectUtils.isNotEmpty(dto.getRutaAsociada()) ? RutasValueMapper.RutasEntityToResponse(dto.getRutaAsociada()): null)
                 .comentario(dto.getComentario())
+                .origenRegistro(dto.getOrigenRegistro() != null ? dto.getOrigenRegistro() : OrigenRegistroCliente.CATALOGO)
+                .registroIncompleto(dto.isRegistroIncompleto())
                 .createdAt(dto.getCreatedAt())
                 .updatedAt(dto.getUpdatedAt())
                 .enabled(dto.isEnabled())

@@ -50,6 +50,11 @@ public class NotificacionService implements INotificacionService {
     /** Nombre exacto del módulo de la campana en BD (`modulos.name`). */
     public static final String MODULO_NOTIFICACIONES = "Notificaciones";
 
+    /** Nombre exacto del módulo en BD (`modulos.name`). */
+    public static final String MODULO_CLIENTES = "Clientes";
+
+    public static final String TITULO_CLIENTE_POR_COMPLETAR = "Cliente por completar";
+
     private final NotificacionRepository repository;
     private final NotificacionTipoRepository tipoRepository;
     private final RolNotificacionTipoRepository asignacionRepository;
@@ -193,6 +198,55 @@ public class NotificacionService implements INotificacionService {
             creadas++;
         }
         return creadas;
+    }
+
+    /**
+     * Buzón 20: destinatarios del aviso de cliente por completar. Como los demás tipos, el rol debe
+     * tener activo el tipo y leer Notificaciones; además debe poder editar ({@code canUpdate}) en Clientes.
+     */
+    public List<EmpleadosEntity> destinatariosClientePorCompletar() {
+        return asignacionRepository.findDestinatariosConPermisoEdicion(
+                TipoNotificacion.CLIENTE_POR_COMPLETAR.name(), MODULO_NOTIFICACIONES, MODULO_CLIENTES);
+    }
+
+    /**
+     * Buzón 20: avisa que se registró un cliente desde la liquidación y hay que completar sus datos.
+     * Lleva el {@code clienteId} para que el front abra «Completar cliente».
+     */
+    @Transactional
+    public int crearClientePorCompletar(UUID clienteId, String nombreCliente, String ruta, String usuario) {
+        List<EmpleadosEntity> destinatarios = destinatariosClientePorCompletar();
+        if (destinatarios == null || destinatarios.isEmpty()) {
+            return 0;
+        }
+        String mensaje = mensajeClientePorCompletar(nombreCliente, ruta, usuario);
+        int creadas = 0;
+        for (EmpleadosEntity empleado : destinatarios) {
+            repository.save(NotificacionEntity.builder()
+                    .titulo(TITULO_CLIENTE_POR_COMPLETAR)
+                    .mensaje(mensaje)
+                    .tipo(TipoNotificacion.CLIENTE_POR_COMPLETAR)
+                    .leida(false)
+                    .empleado(empleado)
+                    .clienteId(clienteId)
+                    .build());
+            creadas++;
+        }
+        return creadas;
+    }
+
+    /** «Se registró el cliente X desde la liquidación de la ruta R (por U). Completa sus datos.» */
+    public static String mensajeClientePorCompletar(String nombreCliente, String ruta, String usuario) {
+        StringBuilder sb = new StringBuilder("Se registró el cliente ")
+                .append(StringUtils.defaultIfBlank(StringUtils.trim(nombreCliente), "sin nombre"))
+                .append(" desde la liquidación");
+        if (StringUtils.isNotBlank(ruta)) {
+            sb.append(" de la ruta ").append(ruta.trim());
+        }
+        if (StringUtils.isNotBlank(usuario)) {
+            sb.append(" (por ").append(usuario.trim()).append(')');
+        }
+        return sb.append(". Completa sus datos.").toString();
     }
 
     @Transactional(readOnly = true)

@@ -1,5 +1,6 @@
 package com.main.tancol.cliente.dto.request;
 
+import com.main.tancol.cliente.enums.OrigenRegistroCliente;
 import com.main.tancol.common.documentos.ConstanciaFiscalDTO;
 import com.main.tancol.proveedor.dto.request.InformacionFiscalRequestDTO;
 import jakarta.validation.constraints.NotBlank;
@@ -26,5 +27,9 @@ public class ClienteRequestDTO {
     InformacionFiscalRequestDTO informacionFiscal;
     ConstanciaFiscalDTO constanciaFiscal;
     String comentario;
+    /** Buzón 20: solo cuenta al crear (por defecto CATALOGO); el PUT lo ignora. */
+    OrigenRegistroCliente origenRegistro;
+    /** Buzón 20: null = al crear, true si el origen es LIQUIDACION; en el PUT, no cambia. */
+    Boolean registroIncompleto;
     // Agrega campos aqu??
 }

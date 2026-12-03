@@ -1,5 +1,6 @@
 package com.main.tancol.cliente.dto.response;
 
+import com.main.tancol.cliente.enums.OrigenRegistroCliente;
 import com.main.tancol.common.documentos.ConstanciaFiscalDTO;
 import com.main.tancol.logistica.dto.response.RutasResponseDTO;
 import com.main.tancol.proveedor.dto.response.InformacionFiscalResponseDTO;
@@ -34,6 +35,8 @@ public class ClienteResponseDTO {
     private boolean esEmpleado;
     private RutasResponseDTO rutaAsociada;
     private String comentario;
+    private OrigenRegistroCliente origenRegistro;
+    private boolean registroIncompleto;
     private List<String> historialNombresComerciales;
     private List<String> historialRazonesSociales;
 }

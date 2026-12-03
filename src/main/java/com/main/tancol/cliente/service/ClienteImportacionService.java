@@ -3,6 +3,7 @@ package com.main.tancol.cliente.service;
 import com.main.tancol.cliente.dto.request.ClienteRequestDTO;
 import com.main.tancol.cliente.entities.ClienteEntity;
 import com.main.tancol.cliente.entities.TipoClienteEntity;
+import com.main.tancol.cliente.enums.OrigenRegistroCliente;
 import com.main.tancol.cliente.enums.TipoNombreHistorial;
 import com.main.tancol.cliente.repositories.ClienteRepository;
 import com.main.tancol.cliente.repositories.TiposClientesRepository;
@@ -207,6 +208,9 @@ public class ClienteImportacionService {
             throw new FilaInvalida("La fecha de alta es obligatoria para dar de alta.");
         }
         ClienteEntity nuevo = ClienteValueMapper.ClienteRequestToEntity(dto, tipo, tipoPago, ruta);
+        // Buzón 20: lo que entra por el asistente queda marcado como importado (sin aviso).
+        nuevo.setOrigenRegistro(OrigenRegistroCliente.IMPORTACION);
+        nuevo.setRegistroIncompleto(Boolean.TRUE.equals(dto.getRegistroIncompleto()));
         ctx.nuevos().add(new Pendiente(ctx.indice(), ctx.fila(), nuevo, EstadoImportacion.CREADO));
         return null;
     }

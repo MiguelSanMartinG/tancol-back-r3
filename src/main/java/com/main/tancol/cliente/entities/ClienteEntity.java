@@ -1,5 +1,6 @@
 package com.main.tancol.cliente.entities;
 
+import com.main.tancol.cliente.enums.OrigenRegistroCliente;
 import com.main.tancol.common.documentos.ConstanciaFiscal;
 import com.main.tancol.common.entities.base.BaseEntity;
 import com.main.tancol.logistica.entities.rutas.RutasEntity;
@@ -87,6 +88,20 @@ public class ClienteEntity extends BaseEntity {
     @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ClienteProductoEntity> clienteProductoRel = new LinkedHashSet<>();
 
+    /** Buzón 20: desde dónde se dio de alta. Se fija al crear; el PUT no lo cambia. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "origen_registro", nullable = false, length = 20, updatable = false)
+    private OrigenRegistroCliente origenRegistro;
 
+    /** Buzón 20: alta rápida (p. ej. desde la liquidación) que falta completar en Clientes. */
+    @Column(name = "registro_incompleto", nullable = false)
+    private boolean registroIncompleto;
+
+    @PrePersist
+    void origenPorDefecto() {
+        if (origenRegistro == null) {
+            origenRegistro = OrigenRegistroCliente.CATALOGO;
+        }
+    }
 
 }

@@ -67,6 +67,7 @@ public class ClientePageSpecification implements Specification<ClienteEntity> {
             case "fechaAlta" -> dateRange(root, cb, "fechaAlta", value);
             case "createdAt" -> dateRange(root, cb, "createdAt", value);
             case "updatedAt" -> dateRange(root, cb, "updatedAt", value);
+            case "registroIncompleto" -> cb.equal(root.get("registroIncompleto"), parseBoolean(value));
             default -> throw new FilterNotFound("Invalid filter: filter_" + key);
         };
     }
@@ -81,6 +82,18 @@ public class ClientePageSpecification implements Specification<ClienteEntity> {
         } catch (IllegalArgumentException ex) {
             throw new FilterNotFound("Invalid filter: filter_idTipoDeCliente");
         }
+    }
+
+    /** Buzón 20: vista «Por completar» ({@code registroIncompleto=true}). */
+    static boolean parseBoolean(String value) {
+        String limpio = value.trim().toLowerCase(Locale.ROOT);
+        if (limpio.equals("true")) {
+            return true;
+        }
+        if (limpio.equals("false")) {
+            return false;
+        }
+        throw new FilterNotFound("Invalid filter: filter_registroIncompleto");
     }
 
     private static String contains(String raw) {
