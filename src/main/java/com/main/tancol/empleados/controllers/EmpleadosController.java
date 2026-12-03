@@ -4,6 +4,7 @@ import com.main.tancol.common.dto.PageResponse;
 import com.main.tancol.empleados.dto.request.EmpleadosRequestDTO;
 import com.main.tancol.empleados.dto.response.EmpleadosResponseDTO;
 import com.main.tancol.empleados.service.EmpleadosService;
+import com.main.tancol.permisos.accion.PermisoModulo;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.*;
@@ -14,6 +15,8 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/empleados")
+// Permisos por acción del rol (buzón 21): POST pide canWrite, PUT canUpdate, DELETE canDelete. Ver PermisoModulo.
+@PermisoModulo(value = "empleados", nombre = "Empleados")
 @Tag(name = "👨‍🏭 Empleados")
 public class EmpleadosController {
 

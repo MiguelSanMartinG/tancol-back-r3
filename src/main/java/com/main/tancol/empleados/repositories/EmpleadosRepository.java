@@ -33,6 +33,14 @@ public interface EmpleadosRepository extends CrudRepository<EmpleadosEntity, UUI
             """)
     List<EmpleadosEntity> findWithPermisosByNombreUsuario(@Param("nombreUsuario") String nombreUsuario);
 
+    /** [idRol, cuántos] de los empleados no eliminados y habilitados que tienen rol. */
+    @Query("""
+            SELECT e.role.id, COUNT(e) FROM EmpleadosEntity e
+            WHERE e.role IS NOT NULL AND e.deleted = false AND e.enabled = true
+            GROUP BY e.role.id
+            """)
+    List<Object[]> contarActivosPorRol();
+
     List<EmpleadosEntity> findByDeletedFalseAndEnabledTrueAndDepartamento_Id(UUID departamentoId);
 
     boolean existsByIdEmpleado(Long idEmpleado);
