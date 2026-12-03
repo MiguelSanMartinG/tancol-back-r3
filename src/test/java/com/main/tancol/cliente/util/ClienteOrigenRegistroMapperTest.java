@@ -59,6 +59,6 @@ class ClienteOrigenRegistroMapperTest {
 
     private static ClienteRequestDTO request(OrigenRegistroCliente origen, Boolean incompleto) {
         return new ClienteRequestDTO("Tienda", UUID.randomUUID(), "CONTADO", null, LocalDateTime.now(),
-                null, null, null, null, null, null, origen, incompleto);
+                null, null, null, null, null, null, origen, incompleto, null);
     }
 }

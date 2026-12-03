@@ -219,7 +219,7 @@ class ClienteServiceOrigenRegistroTest {
     private static ClienteRequestDTO request(String nombre, UUID idRuta,
                                              OrigenRegistroCliente origen, Boolean incompleto) {
         return new ClienteRequestDTO(nombre, ID_TIPO, TipoPago.CONTADO.name(), 0L, FECHA,
-                null, null, idRuta, null, null, null, origen, incompleto);
+                null, null, idRuta, null, null, null, origen, incompleto, null);
     }
 
     private static void sesion(String usuario, String nombre, String apellido) {
