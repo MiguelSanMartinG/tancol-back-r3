@@ -33,7 +33,10 @@ WITH
                     ARRAY ['CONTADO'],
                     null,
                     ARRAY ['8a0c4c7b-351b-4391-bbea-72ffbc1aa2c1','b6ccdf91-eb42-422a-b30c-bd0a028738fc']::uuid[],
-                    ARRAY ['8d798c8d-7982-4a8d-9d86-475d83c0c5a2']::uuid[],
+                    ARRAY ['8d798c8d-7982-4a8d-9d86-475d83c0c5a2']::uuid[]
+                        -- Más el producto «Vales de liquido» (se busca por nombre, sin importar mayúsculas ni acentos).
+                        || ARRAY(SELECT pc.id FROM productos_comerciales pc
+                                 WHERE translate(lower(trim(pc.nombre)), 'áéíóú', 'aeiou') = 'vales de liquido'),
                     true
             ) x group by x.empleado_id
     ),

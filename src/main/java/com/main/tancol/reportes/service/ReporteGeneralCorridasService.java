@@ -32,6 +32,11 @@ public class ReporteGeneralCorridasService {
     private static final String EMPLEADO_ID = "empleado_id";
     private static final String NOMBRE_EMPLEADO = "nombre_empleado";
     private static final Set<String> COLUMNAS_NO_NUMERICAS = Set.of(EMPLEADO_ID, NOMBRE_EMPLEADO);
+    /**
+     * Columnas solo de consulta: se muestran con su total, pero no suman al total por empleado ni al total
+     * general (desc_liq, los vales con código de Líquido 20 L).
+     */
+    static final Set<String> COLUMNAS_SOLO_CONSULTA = Set.of("desc_liq", "des_liq20");
 
     @PersistenceContext
     private final EntityManager entityManager;
@@ -122,7 +127,9 @@ public class ReporteGeneralCorridasService {
             for (String columna : columnas) {
                 BigDecimal importe = toBigDecimal(tuple.get(columna));
                 fila.getColumnas().put(columna, importe);
-                totalFila = totalFila.add(importe);
+                if (!COLUMNAS_SOLO_CONSULTA.contains(columna)) {
+                    totalFila = totalFila.add(importe);
+                }
                 totalesPorColumna.merge(columna, importe, BigDecimal::add);
             }
 
@@ -136,7 +143,10 @@ public class ReporteGeneralCorridasService {
                 ReporteGeneralCorridasFilaResponseDTO::getNombreEmpleado,
                 Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)));
 
-        BigDecimal granTotal = totalesPorColumna.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal granTotal = totalesPorColumna.entrySet().stream()
+                .filter(e -> !COLUMNAS_SOLO_CONSULTA.contains(e.getKey()))
+                .map(Map.Entry::getValue)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         return ReporteGeneralCorridasResponseDTO.builder()
                 .columnas(columnas)
